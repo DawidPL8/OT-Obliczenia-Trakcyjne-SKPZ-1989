@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows.Forms;
 
@@ -20,6 +23,10 @@ namespace WindowsFormsApp1
         private ComboBox cmbRola3;
         private ComboBox cmbTrakcja3;
         private ComboBox cmbKodPociagu;
+        private TextBox txtNrPociagu;
+        private TextBox txtNrPociaguM;
+        private TextBox txtNazwaPociagu;
+        private TextBox txtVMaxPociagu;
         private TextBox txtMasaBrutto;
         private TextBox txtDlugoscWagonow;
         private ComboBox cmbTypWagonow;
@@ -38,6 +45,11 @@ namespace WindowsFormsApp1
         private string sciezkaTabor = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tabor.txt");
         private string sciezkaTrasa = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "trasa.txt");
 
+        [DllImport("user32.dll")]
+        private static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
+        [DllImport("user32.dll")]
+        private static extern bool ReleaseCapture();
+
         public Form1()
         {
             InitializeComponent();
@@ -50,45 +62,88 @@ namespace WindowsFormsApp1
             OdswiezKoloryPol();
         }
 
+        private void PokazDuzyKomunikat(string tresc, string tytul, bool czyOstrzezenie = false)
+        {
+            using (Form okno = new Form())
+            {
+                okno.Text = tytul;
+                okno.StartPosition = FormStartPosition.CenterParent;
+                okno.FormBorderStyle = FormBorderStyle.FixedDialog;
+                okno.MaximizeBox = false;
+                okno.MinimizeBox = false;
+                okno.BackColor = Color.FromArgb(212, 208, 200);
+                okno.ClientSize = new Size(780, 270);
+
+                Label lblTekst = new Label
+                {
+                    Text = tresc,
+                    Font = new Font("Segoe UI", 20f, FontStyle.Bold),
+                    ForeColor = czyOstrzezenie ? Color.FromArgb(160, 20, 20) : Color.FromArgb(10, 36, 106),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Location = new Point(25, 20),
+                    Size = new Size(730, 155)
+                };
+
+                Button btnOk = new Button
+                {
+                    Text = "OK",
+                    DialogResult = DialogResult.OK,
+                    Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+                    BackColor = Color.FromArgb(0, 102, 204),
+                    ForeColor = Color.White,
+                    FlatStyle = FlatStyle.Flat,
+                    Size = new Size(190, 56),
+                    Location = new Point(295, 190),
+                    Cursor = Cursors.Hand
+                };
+
+                okno.Controls.Add(lblTekst);
+                okno.Controls.Add(btnOk);
+                okno.AcceptButton = btnOk;
+                okno.ShowDialog(this);
+            }
+        }
+
+        private void WlaczPodwojneBuforowanie(DataGridView dgv)
+        {
+            if (dgv == null) return;
+            typeof(DataGridView).InvokeMember(
+                "DoubleBuffered",
+                BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.SetProperty,
+                null,
+                dgv,
+                new object[] { true }
+            );
+        }
+
         private void ZbudujSlownikKategorii()
         {
             tablicaKategorii = new KategoriaPociagu[]
             {
-                // A. Pociągi pasażerskie - Parowe (ah=0,50)
                 new KategoriaPociagu("E - Ekspresowy parowy", 0.50, "PAS"),
                 new KategoriaPociagu("P - Pośpieszny parowy", 0.50, "PAS"),
                 new KategoriaPociagu("D - Osobowy dalekobieżny parowy", 0.50, "PAS"),
                 new KategoriaPociagu("M - Osobowy miejscowy parowy", 0.50, "PAS"),
                 new KategoriaPociagu("O - Osobowo-towarowy parowy", 0.50, "PAS"),
-
-                // A. Pociągi pasażerskie - Elektryczne lokomotywy
                 new KategoriaPociagu("EE - Ekspresowy elektryczny", 1.00, "PAS"),
                 new KategoriaPociagu("PE - Pośpieszny elektryczny", 0.85, "PAS"),
                 new KategoriaPociagu("DE - Osobowy dalekobieżny elektryczny", 0.75, "PAS"),
                 new KategoriaPociagu("ME - Osobowy miejscowy elektryczny", 0.75, "PAS"),
                 new KategoriaPociagu("OE - Osobowo-towarowy elektryczny", 0.60, "PAS"),
-
-                // A. Pociągi pasażerskie - Elektryczne ZT (Masa_Ladowny_t)
                 new KategoriaPociagu("EJ - Ekspresowy EZT", 1.00, "ZT"),
                 new KategoriaPociagu("PJ - Pośpieszny EZT", 0.85, "ZT"),
                 new KategoriaPociagu("DJ - Osobowy dalekobieżny EZT", 0.75, "ZT"),
                 new KategoriaPociagu("MJ - Osobowy miejscowy EZT", 0.75, "ZT"),
-
-                // A. Pociągi pasażerskie - Spalinowe lokomotywy
                 new KategoriaPociagu("ES - Ekspresowy spalinowy", 1.00, "PAS"),
                 new KategoriaPociagu("PS - Pośpieszny spalinowy", 0.85, "PAS"),
                 new KategoriaPociagu("DS - Osobowy dalekobieżny spalinowy", 0.75, "PAS"),
                 new KategoriaPociagu("MS - Osobowy miejscowy spalinowy", 0.75, "PAS"),
                 new KategoriaPociagu("OS - Osobowo-towarowy spalinowy", 0.60, "PAS"),
-
-                // A. Pociągi pasażerskie - Spalinowe ZT (Masa_Ladowny_t)
                 new KategoriaPociagu("EM - Ekspresowy SZT", 1.00, "ZT"),
                 new KategoriaPociagu("PM - Pośpieszny SZT", 0.85, "ZT"),
                 new KategoriaPociagu("DM - Osobowy dalekobieżny SZT", 0.75, "ZT"),
                 new KategoriaPociagu("MM - Osobowy miejscowy SZT", 0.75, "ZT"),
                 new KategoriaPociagu("OM - Osobowo-towarowy SZT", 0.60, "ZT"),
-
-                // B. Pociągi towarowe - Parowe
                 new KategoriaPociagu("TO - Towarowo-osobowy parowy", 0.45, "TOW"),
                 new KategoriaPociagu("TX - Przesyłkowo-ekspresowy parowy", 0.45, "TOW"),
                 new KategoriaPociagu("TP - Towarowy pośpieszny parowy", 0.45, "TOW"),
@@ -99,8 +154,6 @@ namespace WindowsFormsApp1
                 new KategoriaPociagu("TK - Towarowy zdawczy parowy", 0.40, "TOW"),
                 new KategoriaPociagu("TKL - Towarowy zdawczy na linii parowy", 0.40, "TOW"),
                 new KategoriaPociagu("TG - Towarowy gospodarczy parowy", 0.40, "TOW"),
-
-                // B. Pociągi towarowe - Elektryczne
                 new KategoriaPociagu("TOE - Towarowo-osobowy elektryczny", 0.60, "TOW"),
                 new KategoriaPociagu("TXE - Przesyłkowo-ekspresowy elektryczny", 0.60, "TOW"),
                 new KategoriaPociagu("TPE - Towarowy pośpieszny elektryczny", 0.60, "TOW"),
@@ -111,8 +164,6 @@ namespace WindowsFormsApp1
                 new KategoriaPociagu("TKE - Towarowy zdawczy elektryczny", 0.45, "TOW"),
                 new KategoriaPociagu("TKLE - Towarowy zdawczy na linii elektryczny", 0.45, "TOW"),
                 new KategoriaPociagu("TGE - Towarowy gospodarczy elektryczny", 0.42, "TOW"),
-
-                // B. Pociągi towarowe - Spalinowe
                 new KategoriaPociagu("TOS - Towarowo-osobowy spalinowy", 0.60, "TOW"),
                 new KategoriaPociagu("TOM - Towarowo-osobowy SZT", 0.60, "ZT"),
                 new KategoriaPociagu("TXS - Przesyłkowo-ekspresowy spalinowy", 0.60, "TOW"),
@@ -124,8 +175,6 @@ namespace WindowsFormsApp1
                 new KategoriaPociagu("TKS - Towarowy zdawczy spalinowy", 0.45, "TOW"),
                 new KategoriaPociagu("TKLS - Towarowy zdawczy na linii spalinowy", 0.45, "TOW"),
                 new KategoriaPociagu("TGS - Towarowy gospodarczy spalinowy", 0.42, "TOW"),
-
-                // C. Pociągi służbowe - Parowe
                 new KategoriaPociagu("R - Ratunkowy parowy", 0.45, "PAS"),
                 new KategoriaPociagu("C - Próbny i doświadczalny parowy", 0.45, "PAS"),
                 new KategoriaPociagu("N - Inspekcyjny parowy", 0.45, "PAS"),
@@ -133,33 +182,27 @@ namespace WindowsFormsApp1
                 new KategoriaPociagu("SD - Próżny osobowy (>200 km) parowy", 0.50, "PAS"),
                 new KategoriaPociagu("SP - Próżny osobowy (<200 km) parowy", 0.50, "PAS"),
                 new KategoriaPociagu("S - Próżny pasażerski węzłowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("W - Pracowniczy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("L - Parowóz luzem", 0.50, "LUZ"),
-
-                // C. Pociągi służbowe - Elektryczne lokomotywy
-                new KategoriaPociagu("RE - Ratunkowy elektryczny", 0.55, "PAS"),
-                new KategoriaPociagu("CE - Próbny i doświadczalny elektryczny", 0.60, "PAS"),
-                new KategoriaPociagu("NE - Inspekcyjny elektryczny", 0.60, "PAS"),
-                new KategoriaPociagu("SDŁE - Pocztowo-bagażowy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SDE - Próżny osobowy (>200 km) elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SPE - Próżny osobowy (<200 km) elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SE - Próżny pasażerski węzłowy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("WE - Pracowniczy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("LE - Lokomotywa elektryczna luzem", 0.75, "LUZ"),
-
-                // C. Pociągi służbowe - Elektryczne ZT (próżne -> Masa_Prozny_t, pracowniczy WJ -> Masa_Ladowny_t)
-                new KategoriaPociagu("RJ - Ratunkowy EZT (próżny)", 0.55, "ZT_LUZ"),
-                new KategoriaPociagu("CJ - Próbny i doświadczalny EZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("NJ - Inspekcyjny EZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("SDJ - Próżny osobowy (>200 km) EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SPJ - Próżny osobowy (<200 km) EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SJ - Próżny pasażerski węzłowy EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("WJ - Pracowniczy EZT", 0.75, "ZT"),
-                new KategoriaPociagu("LJ - EZT luzem (próżny)", 0.75, "ZT_LUZ"),
-
-                // C. Pociągi służbowe - Spalinowe lokomotywy
-                new KategoriaPociagu("RS - Ratunkowy spalinowy", 0.55, "PAS"),
-                new KategoriaPociagu("CS - Próbny i doświadczalny spalinowy", 0.60, "PAS"),
+new KategoriaPociagu("W - Pracowniczy parowy", 0.50, "PAS"),
+new KategoriaPociagu("L - Parowóz luzem", 0.50, "LUZ"),
+new KategoriaPociagu("RE - Ratunkowy elektryczny", 0.55, "PAS"),
+new KategoriaPociagu("CE - Próbny i doświadczalny elektryczny", 0.60, "PAS"),
+new KategoriaPociagu("NE - Inspekcyjny elektryczny", 0.60, "PAS"),
+new KategoriaPociagu("SDŁE - Pocztowo-bagażowy elektryczny", 0.75, "PAS"),
+new KategoriaPociagu("SDE - Próżny osobowy (>200 km) elektryczny", 0.75, "PAS"),
+new KategoriaPociagu("SPE - Próżny osobowy (<200 km) elektryczny", 0.75, "PAS"),
+new KategoriaPociagu("SE - Próżny pasażerski węzłowy elektryczny", 0.75, "PAS"),
+new KategoriaPociagu("WE - Pracowniczy elektryczny", 0.75, "PAS"),
+new KategoriaPociagu("LE - Lokomotywa elektryczna luzem", 0.75, "LUZ"),
+new KategoriaPociagu("RJ - Ratunkowy EZT (próżny)", 0.55, "ZT_LUZ"),
+new KategoriaPociagu("CJ - Próbny i doświadczalny EZT (próżny)", 0.60, "ZT_LUZ"),
+new KategoriaPociagu("NJ - Inspekcyjny EZT (próżny)", 0.60, "ZT_LUZ"),
+new KategoriaPociagu("SDJ - Próżny osobowy (>200 km) EZT", 0.75, "ZT_LUZ"),
+new KategoriaPociagu("SPJ - Próżny osobowy (<200 km) EZT", 0.75, "ZT_LUZ"),
+new KategoriaPociagu("SJ - Próżny pasażerski węzłowy EZT", 0.75, "ZT_LUZ"),
+new KategoriaPociagu("WJ - Pracowniczy EZT", 0.75, "ZT"),
+new KategoriaPociagu("LJ - EZT luzem (próżny)", 0.75, "ZT_LUZ"),
+new KategoriaPociagu("RS - Ratunkowy spalinowy", 0.55, "PAS"),
+new KategoriaPociagu("CS - Próbny i doświadczalny spalinowy", 0.60, "PAS"),
 new KategoriaPociagu("NS - Inspekcyjny spalinowy", 0.60, "PAS"),
 new KategoriaPociagu("SDŁS - Pocztowo-bagażowy spalinowy", 0.75, "PAS"),
 new KategoriaPociagu("SDS - Próżny osobowy (>200 km) spalinowy", 0.75, "PAS"),
@@ -167,7 +210,6 @@ new KategoriaPociagu("SPS - Próżny osobowy (<200 km) spalinowy", 0.75, "PAS"),
 new KategoriaPociagu("SS - Próżny pasażerski węzłowy spalinowy", 0.75, "PAS"),
 new KategoriaPociagu("WS - Pracowniczy spalinowy", 0.75, "PAS"),
 new KategoriaPociagu("LS - Lokomotywa spalinowa luzem", 0.65, "LUZ"),
-// C. Pociągi służbowe - Spalinowe ZT (próżne -> Masa_Prozny_t, pracowniczy WM -> Masa_Ladowny_t)
 new KategoriaPociagu("RM - Ratunkowy SZT (próżny)", 0.55, "ZT_LUZ"),
 new KategoriaPociagu("CM - Próbny i doświadczalny SZT (próżny)", 0.60, "ZT_LUZ"),
 new KategoriaPociagu("NM - Inspekcyjny SZT (próżny)", 0.60, "ZT_LUZ"),
@@ -182,14 +224,81 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
         {
             Font duzaCzcionka = new Font("Segoe UI", 13.5f);
             Font duzaCzcionkaPogrubiona = new Font("Segoe UI", 13.5f, FontStyle.Bold);
+            Color szaryWin2000 = Color.FromArgb(212, 208, 200);
             this.Text = "OT - Obliczenia Trakcyjne (SKPZ / PKP do 1989 r.)";
+            this.FormBorderStyle = FormBorderStyle.None;
+            this.MaximizedBounds = Screen.FromHandle(this.Handle).WorkingArea;
             this.WindowState = FormWindowState.Maximized;
             this.MinimumSize = new Size(1024, 600);
+            this.BackColor = szaryWin2000;
+            this.Padding = new Padding(3);
             this.Font = duzaCzcionka;
             try { this.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-            // Górny panel parametrów
-            Panel pnlGora = new Panel { Dock = DockStyle.Top, Height = 190, Padding = new Padding(8), BackColor = Color.FromArgb(240, 244, 248) };
-            // Wiersz 0: Przewoźnik oraz przyciski słowników i instrukcji
+            this.Paint += (s, e) => ControlPaint.DrawBorder3D(e.Graphics, this.ClientRectangle, Border3DStyle.Raised);
+            Panel pnlTytulWin2000 = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 36,
+                Padding = new Padding(4, 3, 4, 3)
+            };
+            pnlTytulWin2000.Paint += (s, e) =>
+            {
+                if (pnlTytulWin2000.Width <= 0 || pnlTytulWin2000.Height <= 0) return;
+                using (LinearGradientBrush pedzel = new LinearGradientBrush(
+                pnlTytulWin2000.ClientRectangle,
+                Color.FromArgb(10, 36, 106),
+                Color.FromArgb(166, 202, 240),
+                LinearGradientMode.Horizontal))
+                {
+                    e.Graphics.FillRectangle(pedzel, pnlTytulWin2000.ClientRectangle);
+                }
+                int przesuniecieTekstu = 10;
+                if (this.Icon != null)
+                {
+                    e.Graphics.DrawIcon(this.Icon, new Rectangle(8, 6, 24, 24));
+                    przesuniecieTekstu = 38;
+                }
+                TextRenderer.DrawText(
+                e.Graphics,
+                this.Text,
+                new Font("Segoe UI", 12.5f, FontStyle.Bold),
+                new Rectangle(przesuniecieTekstu, 0, pnlTytulWin2000.Width - 160, pnlTytulWin2000.Height),
+                Color.White,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter
+                );
+            };
+            pnlTytulWin2000.MouseDown += (s, e) =>
+            {
+                if (e.Button == MouseButtons.Left)
+                {
+                    if (e.Clicks == 2)
+                    {
+                        this.MaximizedBounds = Screen.FromHandle(this.Handle).WorkingArea;
+                        this.WindowState = (this.WindowState == FormWindowState.Maximized) ? FormWindowState.Normal : FormWindowState.Maximized;
+                    }
+                    else
+                    {
+                        ReleaseCapture();
+                        SendMessage(this.Handle, 0xA1, 0x2, 0);
+                    }
+                }
+            };
+            Button btnZamknij = UtworzPrzyciskOknaWin2000("✕", szaryWin2000);
+            btnZamknij.Click += (s, e) => this.Close();
+            Button btnMaksymalizuj = UtworzPrzyciskOknaWin2000("❐", szaryWin2000);
+            btnMaksymalizuj.Click += (s, e) =>
+            {
+                this.MaximizedBounds = Screen.FromHandle(this.Handle).WorkingArea;
+                this.WindowState = (this.WindowState == FormWindowState.Maximized) ? FormWindowState.Normal : FormWindowState.Maximized;
+            };
+            Button btnMinimalizuj = UtworzPrzyciskOknaWin2000("—", szaryWin2000);
+            btnMinimalizuj.Click += (s, e) => this.WindowState = FormWindowState.Minimized;
+            Panel pnlOdstepPrzyciskow = new Panel { Dock = DockStyle.Right, Width = 2, BackColor = Color.Transparent };
+            pnlTytulWin2000.Controls.Add(btnMinimalizuj);
+            pnlTytulWin2000.Controls.Add(btnMaksymalizuj);
+            pnlTytulWin2000.Controls.Add(pnlOdstepPrzyciskow);
+            pnlTytulWin2000.Controls.Add(btnZamknij);
+            Panel pnlGora = new Panel { Dock = DockStyle.Top, Height = 235, Padding = new Padding(8), BackColor = szaryWin2000 };
             Label lblPrzew = new Label { Text = "Przewoźnik:", Location = new Point(12, 12), AutoSize = true, Font = duzaCzcionkaPogrubiona };
             cmbPrzewoznik = new ComboBox { Location = new Point(150, 8), Width = 380, DropDownStyle = ComboBoxStyle.DropDownList };
             Button btnOdswiezSlowniki = new Button { Text = "Odśwież tabor/przewoźnicy (.txt)", Location = new Point(550, 6), Size = new Size(320, 36), Cursor = Cursors.Hand };
@@ -198,7 +307,7 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
                 WczytajPrzewoznikowZPliku(sciezkaPrzewoznicy);
                 WczytajTaborZPliku(sciezkaTabor);
                 OdswiezKoloryPol();
-                MessageBox.Show("Odświeżono listy z plików przewoznicy.txt oraz tabor.txt!", "Słowniki", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                PokazDuzyKomunikat("Odświeżono listy z plików przewoznicy.txt oraz tabor.txt!", "Słowniki", false);
             };
             Button btnPomocTrasa = new Button
             {
@@ -216,7 +325,6 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
                 Cursor = Cursors.Hand
             };
             btnPomocTabor.Click += (s, e) => OtworzPlikInstrukcji("INSTRUKCJA_TABORU.txt");
-            // Wiersz 1: Pojazd I, II oraz III
             Label lblP1 = new Label { Text = "Pojazd I (Czoło):", Location = new Point(12, 58), AutoSize = true, Font = duzaCzcionkaPogrubiona };
             cmbPojazd1 = new ComboBox { Location = new Point(175, 54), Width = 175, DropDownStyle = ComboBoxStyle.DropDownList };
             cmbPojazd1.SelectedIndexChanged += (s, e) =>
@@ -249,14 +357,12 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
             };
             cmbRola3 = new ComboBox { Location = new Point(1133, 54), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
             cmbRola3.SelectedIndexChanged += (s, e) => OdswiezKoloryPol();
-            // Wiersz 2: Trakcja bezpośrednio pod każdym pojazdem (I, II, III)
             Label lblTr1 = new Label { Text = "Trakcja:", Location = new Point(95, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja1 = new ComboBox { Location = new Point(175, 98), Width = 175, DropDownStyle = ComboBoxStyle.DropDownList };
             Label lblTr2 = new Label { Text = "Trakcja:", Location = new Point(375, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja2 = new ComboBox { Location = new Point(455, 98), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
             Label lblTr3 = new Label { Text = "Trakcja:", Location = new Point(880, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja3 = new ComboBox { Location = new Point(960, 98), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-            // Wiersz 3: Rodzaj pociągu (R-11), Brutto, Długość, Wagony, Ilość osi
             Label lblKat = new Label { Text = "Rodz. poc.:", Location = new Point(12, 148), AutoSize = true };
             cmbKodPociagu = new ComboBox { Location = new Point(125, 144), Width = 385, DropDownStyle = ComboBoxStyle.DropDownList };
             for (int k = 0; k < tablicaKategorii.Length; k++)
@@ -266,10 +372,10 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
             }
             cmbKodPociagu.SelectedIndex = 0;
             Label lblMasa = new Label { Text = "Brutto:", Location = new Point(525, 148), AutoSize = true };
-            txtMasaBrutto = new TextBox { Location = new Point(600, 144), Width = 85, Text = "1600" };
+            txtMasaBrutto = new TextBox { Location = new Point(600, 144), Width = 85, Text = "" };
             txtMasaBrutto.TextChanged += (s, e) => OdswiezKoloryPol();
             Label lblDlugosc = new Label { Text = "Dług.:", Location = new Point(700, 148), AutoSize = true };
-            txtDlugoscWagonow = new TextBox { Location = new Point(765, 144), Width = 85, Text = "300" };
+            txtDlugoscWagonow = new TextBox { Location = new Point(765, 144), Width = 85, Text = "" };
             txtDlugoscWagonow.TextChanged += (s, e) => OdswiezKoloryPol();
             Label lblTypWagonow = new Label { Text = "Wagony:", Location = new Point(865, 148), AutoSize = true };
             cmbTypWagonow = new ComboBox { Location = new Point(955, 144), Width = 145, DropDownStyle = ComboBoxStyle.DropDownList };
@@ -277,24 +383,33 @@ new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
             cmbTypWagonow.SelectedIndex = 0;
             cmbTypWagonow.SelectedIndexChanged += (s, e) => OdswiezKoloryPol();
             Label lblOsie = new Label { Text = "Ilość osi:", Location = new Point(1115, 148), AutoSize = true };
-            txtLiczbaOsi = new TextBox { Location = new Point(1210, 144), Width = 75, Text = "24" };
+            txtLiczbaOsi = new TextBox { Location = new Point(1210, 144), Width = 75, Text = "" };
             txtLiczbaOsi.TextChanged += (s, e) => OdswiezKoloryPol();
+            // Wiersz 4: Nr pociągu, Nr międzynarodowy, Nazwa pociągu, V Max
+            Label lblNrPoc = new Label { Text = "Nr poc.:", Location = new Point(12, 193), AutoSize = true };
+            txtNrPociagu = new TextBox { Location = new Point(125, 189), Width = 160, Text = "" };
+            Label lblNrPocM = new Label { Text = "Nr poc. międz.:", Location = new Point(305, 193), AutoSize = true };
+            txtNrPociaguM = new TextBox { Location = new Point(455, 189), Width = 165, Text = "" };
+            Label lblNazwaPoc = new Label { Text = "Nazwa poc.:", Location = new Point(640, 193), AutoSize = true };
+            txtNazwaPociagu = new TextBox { Location = new Point(765, 189), Width = 335, Text = "" };
+            Label lblVMaxPoc = new Label { Text = "V Max:", Location = new Point(1115, 193), AutoSize = true };
+            txtVMaxPociagu = new TextBox { Location = new Point(1210, 189), Width = 75, Text = "" };
             pnlGora.Controls.AddRange(new Control[] {
 lblPrzew, cmbPrzewoznik, btnOdswiezSlowniki, btnPomocTrasa, btnPomocTabor,
 lblP1, cmbPojazd1, lblTr1, cmbTrakcja1,
 lblP2, cmbPojazd2, cmbRola2, lblTr2, cmbTrakcja2,
 lblP3, cmbPojazd3, cmbRola3, lblTr3, cmbTrakcja3,
 lblKat, cmbKodPociagu, lblMasa, txtMasaBrutto, lblDlugosc, txtDlugoscWagonow,
-lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
+lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi,
+lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, lblVMaxPoc, txtVMaxPociagu
 });
-            // Dolny pasek z przyciskiem Oblicz (zawsze widoczny na dole ekranu!)
-            Panel pnlDol = new Panel { Dock = DockStyle.Bottom, Height = 60, Padding = new Padding(8), BackColor = Color.FromArgb(240, 244, 248) };
+            Panel pnlDol = new Panel { Dock = DockStyle.Bottom, Height = 60, Padding = new Padding(8), BackColor = szaryWin2000 };
             lblPodsumowanie = new Label { Text = "Kliknij przycisk Oblicz, aby uruchomić symulację.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = duzaCzcionkaPogrubiona };
             Button btnEksportWynikow = new Button
             {
                 Text = "Eksportuj wyniki (.txt)",
                 Dock = DockStyle.Right,
-                Width = 175,
+                Width = 215,
                 Cursor = Cursors.Hand
             };
             btnEksportWynikow.Click += BtnEksportWynikow_Click;
@@ -313,15 +428,15 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             pnlDol.Controls.Add(lblPodsumowanie);
             pnlDol.Controls.Add(btnEksportWynikow);
             pnlDol.Controls.Add(btnOblicz);
-            // Środkowy podział ekranu (SplitContainer): góra = Trasa, dół = Wyniki
             SplitContainer splitSrodek = new SplitContainer
             {
                 Dock = DockStyle.Fill,
                 Orientation = Orientation.Horizontal,
-                SplitterWidth = 6
+                SplitterWidth = 6,
+                BackColor = szaryWin2000
             };
-            // Górna część SplitContainer: Pasek narzędzi + Tabela Trasy
-            Panel pnlNarzedziaTrasy = new Panel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(8, 4, 8, 4), BackColor = Color.FromArgb(230, 236, 242) };
+            splitSrodek.SplitterMoved += (s, e) => { if (dgvTrasa != null) dgvTrasa.Focus(); };
+            Panel pnlNarzedziaTrasy = new Panel { Dock = DockStyle.Top, Height = 44, Padding = new Padding(8, 4, 8, 4), BackColor = szaryWin2000 };
             lblNaglowekTrasa = new Label { Text = "1. Trasa: " + FormatujNazweTrasy(aktualnyPlikTrasy), Location = new Point(10, 9), AutoSize = true, Font = duzaCzcionkaPogrubiona };
             Button btnZapiszTrase = new Button { Text = "Zapisz trasę (.txt)", Dock = DockStyle.Right, Width = 195, Cursor = Cursors.Hand };
             btnZapiszTrase.Click += BtnZapiszTrase_Click;
@@ -339,12 +454,26 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 BackgroundColor = Color.White,
                 ColumnHeadersHeight = 38
             };
+            WlaczPodwojneBuforowanie(dgvTrasa);
             dgvTrasa.RowTemplate.Height = 32;
             dgvTrasa.DefaultCellStyle.Font = duzaCzcionka;
             dgvTrasa.ColumnHeadersDefaultCellStyle.Font = duzaCzcionkaPogrubiona;
             dgvTrasa.CellValueChanged += (s, e) => OdswiezKoloryPol();
             dgvTrasa.RowsAdded += (s, e) => OdswiezKoloryPol();
-            dgvTrasa.Columns.Add("Punkt", "Punkt eksploatacyjny");
+            DataGridViewTextBoxColumn colNrLinii = new DataGridViewTextBoxColumn
+            {
+                Name = "NrLinii",
+                HeaderText = "Nr linii",
+                FillWeight = 45
+            };
+            dgvTrasa.Columns.Add(colNrLinii);
+            DataGridViewTextBoxColumn colPunkt = new DataGridViewTextBoxColumn
+            {
+                Name = "Punkt",
+                HeaderText = "Punkt eksploatacyjny",
+                FillWeight = 155
+            };
+            dgvTrasa.Columns.Add(colPunkt);
             dgvTrasa.Columns.Add("Km", "Kilometraż [km]");
             dgvTrasa.Columns.Add("Vmax", "V drog. [km/h]");
             dgvTrasa.Columns.Add("Pochylenie", "Pochylenie [‰]");
@@ -352,6 +481,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             {
                 Name = "Postoj",
                 HeaderText = "Postój",
+                FillWeight = 35,
                 DataSource = new string[] { "TAK", "NIE" }
             };
             dgvTrasa.Columns.Add(colPostoj);
@@ -359,13 +489,15 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             {
                 Name = "Kod",
                 HeaderText = "KOD",
-                DataSource = new string[] { "BRAK", "PRZ_CZOLO", "TKM", "ZMIANA_LINII/TORU", "TKM_ZMIANA_LINII/TORU", "OGR" }
+                FillWeight = 235,
+                DropDownWidth = 340,
+                DataSource = new string[] { "BRAK", "PRZ_CZOLO", "TKM", "ZMIANA_LINII/TORU", "ZMIANA_LINII/TORU_UKRYJ", "TKM_ZMIANA_LINII/TORU", "OGR" }
             };
             dgvTrasa.Columns.Add(colKod);
+
             splitSrodek.Panel1.Controls.Add(dgvTrasa);
             splitSrodek.Panel1.Controls.Add(pnlNarzedziaTrasy);
-            // Dolna część SplitContainer: Nagłówek + Tabela Wyników
-            Label lblNaglowekWyniki = new Label { Text = "2. Wyniki obliczeń trakcyjnych:", Dock = DockStyle.Top, Height = 34, Padding = new Padding(10, 4, 0, 0), Font = duzaCzcionkaPogrubiona };
+            Label lblNaglowekWyniki = new Label { Text = "2. Wyniki obliczeń trakcyjnych:", Dock = DockStyle.Top, Height = 34, Padding = new Padding(10, 4, 0, 0), Font = duzaCzcionkaPogrubiona, BackColor = szaryWin2000 };
             dgvWyniki = new DataGridView
             {
                 Dock = DockStyle.Fill,
@@ -375,6 +507,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 BackgroundColor = Color.FromArgb(250, 252, 255),
                 ColumnHeadersHeight = 38
             };
+            WlaczPodwojneBuforowanie(dgvWyniki);
             dgvWyniki.RowTemplate.Height = 32;
             dgvWyniki.DefaultCellStyle.Font = duzaCzcionka;
             dgvWyniki.ColumnHeadersDefaultCellStyle.Font = duzaCzcionkaPogrubiona;
@@ -385,6 +518,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             splitSrodek.Panel2.Controls.Add(lblNaglowekWyniki);
             this.Controls.Add(splitSrodek);
             this.Controls.Add(pnlGora);
+            this.Controls.Add(pnlTytulWin2000);
             this.Controls.Add(pnlDol);
             this.Shown += (s, e) =>
             {
@@ -395,6 +529,25 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 OdswiezKoloryPol();
             };
         }
+        private Button UtworzPrzyciskOknaWin2000(string znak, Color kolorTla)
+        {
+            Button btn = new Button
+            {
+                Text = znak,
+                Dock = DockStyle.Right,
+                Width = 34,
+                BackColor = kolorTla,
+                ForeColor = Color.Black,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10f, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Cursor = Cursors.Hand,
+                TabStop = false
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            btn.Paint += (s, e) => ControlPaint.DrawBorder3D(e.Graphics, btn.ClientRectangle, Border3DStyle.Raised);
+            return btn;
+        }
         private void OtworzPlikInstrukcji(string nazwaPliku)
         {
             string pelnaSciezka = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, nazwaPliku);
@@ -404,7 +557,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             }
             else
             {
-                MessageBox.Show($"Nie znaleziono pliku {nazwaPliku} w folderze programu.", "Brak pliku", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                PokazDuzyKomunikat($"Nie znaleziono pliku {nazwaPliku} w folderze programu.", "Brak pliku", true);
             }
         }
         private void OdswiezKoloryPol()
@@ -449,8 +602,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                     if (row.IsNewRow) continue;
                     foreach (DataGridViewCell cell in row.Cells)
                     {
-                        // Kolumna 3 to Pochylenie - pomijamy kolorowanie na morsko, bo jest dziedziczone automatycznie
-                        if (cell.ColumnIndex == 3)
+                        if (cell.ColumnIndex == 0 || cell.ColumnIndex == 4)
                         {
                             cell.Style.BackColor = kolorBialy;
                             continue;
@@ -614,35 +766,28 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             if (!File.Exists(sciezkaTabor))
             {
                 string[] linieTabor = new string[]
-                {
-"# Seria;Typ(LOK/ZT);Opory(E/S/P/Klasyczne/Nowoczesne/HS/HS+);STA(T/N/P);P_Parowa;P_Spalinowa;P_3kV;P_25kV;Masa_Prozny_t;Masa_Ladowny_t;Tender_t;Dlugosc_m;L_osi;N_napednych;Vmax_kmh;PsiA",
-"ST44;LOK;S;N;;1472;;;116.5;116.5;0;18;6;6;100;",
-"SU42;LOK;S;N;;588;;;70.0;70.0;0;14;4;4;90;",
-"SM42;LOK;S;N;;588;;;70.0;70.0;0;14;4;4;90;",
-"2M62Y;LOK;S;N;;2942;;;240.0;240.0;0;36;12;12;100;",
-"EU07;LOK;E;N;;;2000;;83.0;83.0;0;16;4;4;125;",
-"ET22;LOK;E;N;;;3000;;120.0;120.0;0;19;6;6;125;",
-"111Ed Gama;LOK;E;T;;400;5600;;84.0;84.0;0;20;4;4;160;0.48",
-"Ty2;LOK;P;P;1200;;;;86.1;86.1;60;23;6;5;80;",
-"EN57;ZT;Klasyczne;N;;;580;;123.0;138.0;0;65;12;4;110;",
-"SA133;ZT;Nowoczesne;N;;780;;;78.0;92.0;0;42;8;4;120;"
-                };
+{
+"# Seria;Typ(LOK/ZT);Opory(E/S/P/Klasyczne/Nowoczesne/HS/HS+);STA(T/N/P);P_P;P_S;P_3kVDC;P_25kVAC;Mp;Mł;Tender;Dł.;Losi;nN;Vmax;PsiA;RodzinaTW;Uwagi",
+"ST44;LOK;S;N;;1472;;;116.5;116.5;0;18;6;6;100;;;",
+
+};
+
                 File.WriteAllLines(sciezkaTabor, linieTabor, Encoding.UTF8);
             }
             if (tylkoTrasa || !File.Exists(sciezkaTrasa))
             {
                 string[] linieTrasa = new string[]
                 {
-"# Punkt;Km;Vmax_kmh;Pochylenie_promile;Postoj;Kod",
-"Bydgoszcz Wschód Tow.;21.250;80;;TAK;BRAK",
-"Bydgoszcz Leśna (POGP);24.178;80;3.2;NIE;BRAK",
-"Maksymilianowo (ST);33.472;80;6.1;NIE;BRAK",
-"Serock (ST);50.306;80;4.6;NIE;BRAK",
-"Wierzchucin (ST);71.349;80;4.5;NIE;BRAK",
-"Lipowa Tucholska (ST);94.370;80;3.7;NIE;BRAK",
-"Bąk (ST);116.699;80;4.1;NIE;BRAK",
-"Kościerzyna (ST - zmiana linii 201/211);137.322/69.320;80;5.1;NIE;ZMIANA_LINII/TORU",
-"Lipusz (ST - linia 211);52.612;80;9.1;TAK;BRAK"
+"# Nr_Linii;Punkt;Km;Vmax_kmh;Pochylenie_promile;Postoj;Kod",
+"201;Bydgoszcz Wschód Tow.;21.250;80;;TAK;BRAK",
+"201;Bydgoszcz Leśna (POGP);24.178;80;3.2;NIE;BRAK",
+"201;Maksymilianowo (ST);33.472;80;6.1;NIE;BRAK",
+"201;Serock (ST);50.306;80;4.6;NIE;BRAK",
+"201;Wierzchucin (ST);71.349;80;4.5;NIE;BRAK",
+"201;Lipowa Tucholska (ST);94.370;80;3.7;NIE;BRAK",
+"201;Bąk (ST);116.699;80;4.1;NIE;BRAK",
+"201/211;Kościerzyna (ST - zmiana linii 201/211);137.322/69.320;80;5.1;NIE;ZMIANA_LINII/TORU",
+"211;Lipusz (ST - linia 211);52.612;80;9.1;TAK;BRAK"
                 };
                 File.WriteAllLines(sciezkaTrasa, linieTrasa, Encoding.UTF8);
             }
@@ -691,6 +836,8 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 string psiStr = PobierzElement(cz, 15);
                 p.PsiA = string.IsNullOrWhiteSpace(psiStr) ? (double?)null : ParsujDouble(psiStr, 0.33);
                 p.RodzinaTW = (cz.Length > 16) ? PobierzElement(cz, 16).ToUpper() : "";
+                p.Uwagi = (cz.Length > 17) ? PobierzElement(cz, 17) : "";
+
                 tymczasowa.SetValue(p, licznik);
                 licznik++;
             }
@@ -717,6 +864,15 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 AktualizujDostepneRolePojazdow();
             }
         }
+        private string NormalizujKodTrasy(string surowyKod)
+        {
+            string kod = surowyKod.ToUpper();
+            if (kod == "ZMIANA_LINII") kod = "ZMIANA_LINII/TORU";
+            if (kod == "TKM_ZMIANA") kod = "TKM_ZMIANA_LINII/TORU";
+            if (kod != "PRZ_CZOLO" && kod != "TKM" && kod != "ZMIANA_LINII/TORU" && kod != "ZMIANA_LINII/TORU_UKRYJ" && kod != "TKM_ZMIANA_LINII/TORU" && kod != "OGR")
+                kod = "BRAK";
+            return kod;
+        }
         private void WczytajTraseZPliku(string sciezka)
         {
             dgvTrasa.Rows.Clear();
@@ -727,22 +883,36 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 string linia = PobierzElement(linie, i);
                 if (string.IsNullOrWhiteSpace(linia) || linia.StartsWith("#")) continue;
                 string[] cz = linia.Split(';');
-                if (cz.Length < 6) continue;
-                string postoj = PobierzElement(cz, 4).ToUpper() == "TAK" ? "TAK" : "NIE";
-                string kod = PobierzElement(cz, 5).ToUpper();
-                // Zgodność wsteczna ze starszymi plikami tras
-                if (kod == "ZMIANA_LINII") kod = "ZMIANA_LINII/TORU";
-                if (kod == "TKM_ZMIANA") kod = "TKM_ZMIANA_LINII/TORU";
-                if (kod != "PRZ_CZOLO" && kod != "TKM" && kod != "ZMIANA_LINII/TORU" && kod != "TKM_ZMIANA_LINII/TORU" && kod != "OGR")
-                    kod = "BRAK";
-                dgvTrasa.Rows.Add(
-                PobierzElement(cz, 0),
-                PobierzElement(cz, 1),
-                PobierzElement(cz, 2),
-                PobierzElement(cz, 3),
-                postoj,
-                kod
-                );
+                if (cz.Length >= 7)
+                {
+                    string nrLinii = PobierzElement(cz, 0);
+                    string postoj = PobierzElement(cz, 5).ToUpper() == "TAK" ? "TAK" : "NIE";
+                    string kod = NormalizujKodTrasy(PobierzElement(cz, 6));
+                    dgvTrasa.Rows.Add(
+                    nrLinii,
+                    PobierzElement(cz, 1),
+                    PobierzElement(cz, 2),
+                    PobierzElement(cz, 3),
+                    PobierzElement(cz, 4),
+                    postoj,
+                    kod
+                    );
+                }
+                else if (cz.Length == 6)
+                {
+                    string postoj = PobierzElement(cz, 4).ToUpper() == "TAK" ? "TAK" : "NIE";
+                    string kod = NormalizujKodTrasy(PobierzElement(cz, 5));
+                    dgvTrasa.Rows.Add(
+                    "",
+                    PobierzElement(cz, 0),
+                    PobierzElement(cz
+                    , 1),
+                    PobierzElement(cz, 2),
+                    PobierzElement(cz, 3),
+                    postoj,
+                    kod
+                    );
+                }
             }
             aktualnyPlikTrasy = Path.GetFileName(sciezka);
             if (lblNaglowekTrasa != null) lblNaglowekTrasa.Text = "1. Trasa: " + FormatujNazweTrasy(aktualnyPlikTrasy);
@@ -759,7 +929,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
         }
         private void BtnWczytajTrase_Click(object sender, EventArgs e)
         {
-            using (OpenFileDialog ofd = new OpenFileDialog { Filter = "Pliki tekstowe (.txt)|*.txt", InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
+            using (OpenFileDialog ofd = new OpenFileDialog { Filter = "Pliki tekstowe (*.txt)|*.txt", InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
             {
                 if (ofd.ShowDialog() == DialogResult.OK)
                 {
@@ -769,61 +939,141 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
         }
         private void BtnZapiszTrase_Click(object sender, EventArgs e)
         {
-            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Pliki tekstowe (.txt)|*.txt", FileName = "trasa.txt", InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
+            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Pliki tekstowe (*.txt)|*.txt", FileName = "trasa.txt", InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
                     int ileWierszy = 0;
                     foreach (DataGridViewRow r in dgvTrasa.Rows) if (!r.IsNewRow) ileWierszy++;
                     string[] linie = new string[ileWierszy + 1];
-                    linie.SetValue("# Punkt;Km;Vmax_kmh;Pochylenie_promile;Postoj;Kod", 0);
+                    linie.SetValue("# Nr_Linii;Punkt;Km;Vmax_kmh;Pochylenie_promile;Postoj;Kod", 0);
                     int idx = 1;
                     foreach (DataGridViewRow row in dgvTrasa.Rows)
                     {
                         if (row.IsNewRow) continue;
-                        string linia = $"{Komorka(row, 0)};{Komorka(row, 1)};{Komorka(row, 2)};{Komorka(row, 3)};{Komorka(row, 4)};{Komorka(row, 5)}";
+                        string linia = $"{Komorka(row, 0)};{Komorka(row, 1)};{Komorka(row, 2)};{Komorka(row, 3)};{Komorka(row, 4)};{Komorka(row, 5)};{Komorka(row, 6)}";
                         linie.SetValue(linia, idx);
                         idx++;
                     }
                     File.WriteAllLines(sfd.FileName, linie, Encoding.UTF8);
-                    MessageBox.Show("Zapisano trasę do pliku .txt!", "Zapis", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    PokazDuzyKomunikat("Zapisano trasę do pliku .txt!", "Zapis", false);
                 }
             }
+        }
+        private string PobierzKodKategorii3Litery()
+        {
+            if (cmbKodPociagu.SelectedItem == null) return "";
+            string opis = cmbKodPociagu.SelectedItem.ToString();
+            int idxMyslnik = opis.IndexOf(" - ");
+            string kod = (idxMyslnik > 0) ? opis.Substring(0, idxMyslnik).Trim() : opis.Trim();
+            if (kod.Length > 3) kod = kod.Substring(0, 3);
+            return kod;
+        }
+        private string FormatujPojazdyDoEksportu()
+        {
+            if (tablicaTaboru.Length == 0 || cmbPojazd1.SelectedIndex < 0) return "";
+            PojazdTrakcyjny p1 = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd1.SelectedIndex);
+            PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0 && cmbPojazd2.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd2.SelectedIndex) : null;
+            PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0 && cmbPojazd3.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd3.SelectedIndex) : null;
+            string[] serie = new string[3];
+            int ile = 0;
+            if (p1 != null && !string.IsNullOrWhiteSpace(p1.Seria)) { serie[ile] = p1.Seria.Trim(); ile++; }
+            if (p2 != null && !string.IsNullOrWhiteSpace(p2.Seria)) { serie[ile] = p2.Seria.Trim(); ile++; }
+            if (p3 != null && !string.IsNullOrWhiteSpace(p3.Seria)) { serie[ile] = p3.Seria.Trim(); ile++; }
+            if (ile == 0) return "";
+            if (ile == 1) return serie[0];
+            if (ile == 2)
+            {
+                if (string.Equals(serie[0], serie[1], StringComparison.OrdinalIgnoreCase))
+                    return "2" + serie[0];
+                return serie[0] + "," + serie[1];
+            }
+            bool s01 = string.Equals(serie[0], serie[1], StringComparison.OrdinalIgnoreCase);
+            bool s12 = string.Equals(serie[1], serie[2], StringComparison.OrdinalIgnoreCase);
+            if (s01 && s12) return "3" + serie[0];
+            if (s01) return "2" + serie[0] + "," + serie[2];
+            if (s12) return serie[0] + ",2" + serie[1];
+            return serie[0] + "," + serie[1] + "," + serie[2];
+        }
+        private string ZbudujNaglowekPociaguDoPliku()
+        {
+            string rodz = PobierzKodKategorii3Litery();
+            string nrPoc = txtNrPociagu.Text.Trim();
+            string nrPocM = txtNrPociaguM.Text.Trim();
+            string nazwa = txtNazwaPociagu.Text.Trim();
+
+            string vmaxTekst = txtVMaxPociagu.Text.Trim();
+            if (string.IsNullOrEmpty(vmaxTekst) && tablicaTaboru.Length > 0 && cmbPojazd1.SelectedIndex >= 0)
+            {
+                PojazdTrakcyjny p1 = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd1.SelectedIndex);
+                PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0 && cmbPojazd2.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd2.SelectedIndex) : null;
+                PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0 && cmbPojazd3.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd3.SelectedIndex) : null;
+
+                double vMaxPociagu = p1.VmaxKmh;
+                if (p2 != null && p2.VmaxKmh < vMaxPociagu) vMaxPociagu = p2.VmaxKmh;
+                if (p3 != null && p3.VmaxKmh < vMaxPociagu) vMaxPociagu = p3.VmaxKmh;
+                vmaxTekst = Math.Round(vMaxPociagu, 0).ToString("0");
+            }
+
+            string pojazdyTekst = FormatujPojazdyDoEksportu();
+            string bruttoTekst = txtMasaBrutto.Text.Trim();
+            string dlugoscTekst = txtDlugoscWagonow.Text.Trim();
+
+            StringBuilder sb = new StringBuilder();
+            sb.Append(rodz);
+            if (!string.IsNullOrEmpty(nrPoc)) sb.Append("_").Append(nrPoc);
+            if (!string.IsNullOrEmpty(nrPocM)) sb.Append("_").Append(nrPocM);
+            if (!string.IsNullOrEmpty(nazwa)) sb.Append("_").Append(nazwa);
+            if (!string.IsNullOrEmpty(pojazdyTekst)) sb.Append("_").Append(pojazdyTekst);
+            sb.Append("-").Append(bruttoTekst).Append("t_").Append(dlugoscTekst).Append("m");
+            if (!string.IsNullOrEmpty(vmaxTekst)) sb.Append("_").Append(vmaxTekst).Append("km/h");
+
+            return sb.ToString();
+        }
+
+
+        private string OczyscNazwePliku(string nazwa)
+        {
+            char[] niedozwolone = Path.GetInvalidFileNameChars();
+            for (int i = 0; i < niedozwolone.Length; i++)
+            {
+                nazwa = nazwa.Replace(niedozwolone[i], '_');
+            }
+            return nazwa;
         }
         private void BtnEksportWynikow_Click(object sender, EventArgs e)
         {
             if (dgvWyniki.Rows.Count == 0)
             {
-                MessageBox.Show("Najpierw kliknij Oblicz, aby wygenerować wyniki.", "Brak wyników", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                PokazDuzyKomunikat("Najpierw kliknij Oblicz, aby wygenerować wyniki.", "Brak wyników", true);
                 return;
             }
-
             string nazwaBazowa = FormatujNazweTrasy(aktualnyPlikTrasy);
             if (nazwaBazowa.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
             {
                 nazwaBazowa = nazwaBazowa.Substring(0, nazwaBazowa.Length - 4);
             }
-            string domyslnaNazwaPliku = $"wyniki trasy {nazwaBazowa}.txt";
-
-            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Pliki tekstowe (.txt)|*.txt", FileName = domyslnaNazwaPliku, InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
+            string naglowekPociagu = ZbudujNaglowekPociaguDoPliku();
+            string domyslnaNazwaPliku = OczyscNazwePliku($"Czas jazdy na trasie {nazwaBazowa}_{naglowekPociagu}.txt");
+            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Pliki tekstowe (*.txt)|*.txt", FileName = domyslnaNazwaPliku, InitialDirectory = @"C:" })
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
-                    string[] linie = new string[dgvWyniki.Rows.Count + 2];
-                    linie.SetValue($"# Przewoznik: {cmbPrzewoznik.Text} | Pojazd I: {cmbPojazd1.Text} ({cmbTrakcja1.Text})", 0);
-                    linie.SetValue("Odcinek;V_symulacja_kmh;Czas_jazdy_min", 1);
+                    string[] linie = new string[dgvWyniki.Rows.Count + 3];
+                    linie.SetValue(naglowekPociagu, 0);
+                    linie.SetValue($"# Przewoznik: {cmbPrzewoznik.Text}", 1);
+                    linie.SetValue("Odcinek;V_symulacja_kmh;Czas_jazdy_min", 2);
                     for (int i = 0; i < dgvWyniki.Rows.Count; i++)
                     {
                         DataGridViewRow row = dgvWyniki.Rows[i];
                         string linia = $"{Komorka(row, 0)};{Komorka(row, 1)};{Komorka(row, 2)}";
-                        linie.SetValue(linia, i + 2);
+                        linie.SetValue(linia, i + 3);
                     }
                     File.WriteAllLines(sfd.FileName, linie, Encoding.UTF8);
-                    MessageBox.Show("Wyeksportowano wyniki do pliku .txt!", "Eksport", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    PokazDuzyKomunikat("Wyeksportowano wyniki do pliku .txt!", "Eksport", false);
                 }
             }
         }
-
         private double MasaAktywnaPojazdu(PojazdTrakcyjny p, KategoriaPociagu kat)
         {
             if (p == null) return 0.0;
@@ -878,16 +1128,16 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             double wsp2 = (rola2Tekst == "Trakcja wielokrotna") ? 1.0 : 0.90;
             double wsp3 = (rola3Tekst == "Trakcja wielokrotna") ? 1.0 : 0.90;
             KategoriaPociagu kat = (KategoriaPociagu)tablicaKategorii.GetValue(cmbKodPociagu.SelectedIndex);
-            double dlugoscWagonowM = Math.Max(0.0, ParsujDouble(txtDlugoscWagonow.Text, 300));
+            double dlugoscWagonowM = Math.Max(0.0, ParsujDouble(txtDlugoscWagonow.Text, 0));
             double calkowitaDlugoscM = dlugoscWagonowM + p1.DlugoscM + (p2 != null ? p2.DlugoscM : 0.0) + (p3 != null ? p3.DlugoscM : 0.0);
-            double masaWagonowT = (kat.TypOporow == "ZT" || kat.TypOporow == "LUZ" || kat.TypOporow == "ZT_LUZ") ? 0.0 : Math.Max(0.0, ParsujDouble(txtMasaBrutto.Text, 1600));
+            double masaWagonowT = (kat.TypOporow == "ZT" || kat.TypOporow == "LUZ" || kat.TypOporow == "ZT_LUZ") ? 0.0 : Math.Max(0.0, ParsujDouble(txtMasaBrutto.Text, 0));
             double masaPojazdowT = (MasaAktywnaPojazdu(p1, kat) + p1.TenderT)
             + (p2 != null ? MasaAktywnaPojazdu(p2, kat) + p2.TenderT : 0.0)
             + (p3 != null ? MasaAktywnaPojazdu(p3, kat) + p3.TenderT : 0.0);
             double masaCalkowitaT = masaWagonowT + masaPojazdowT;
             double masaCalkowitaKg = masaCalkowitaT * 1000.0;
             bool wagonyTowarowe = (cmbTypWagonow.SelectedItem != null && cmbTypWagonow.SelectedItem.ToString() == "Towarowe");
-            double liczbaOsiWagonow = Math.Max(2.0, ParsujDouble(txtLiczbaOsi.Text, 24.0));
+            double liczbaOsiWagonow = Math.Max(0, ParsujDouble(txtLiczbaOsi.Text, 0));
             double naciskOsiT = (masaWagonowT > 0) ? (masaWagonowT / liczbaOsiWagonow) : 16.0;
             double vMaxPociaguKmh = p1.VmaxKmh;
             if (p2 != null && p2.VmaxKmh < vMaxPociaguKmh) vMaxPociaguKmh = p2.VmaxKmh;
@@ -899,14 +1149,14 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             {
                 DataGridViewRow row = dgvTrasa.Rows[r];
                 if (row.IsNewRow) continue;
-                string nazwa = Komorka(row, 0);
+                string nazwa = Komorka(row, 1);
                 if (string.IsNullOrEmpty(nazwa)) nazwa = "Punkt";
-                if (!ParsujKilometraz(Komorka(row, 1), out double kmWjazd, out double kmWyjazd)) continue;
-                double vmax = ParsujDouble(Komorka(row, 2), 80);
-                string pochTekst = Komorka(row, 3);
+                if (!ParsujKilometraz(Komorka(row, 2), out double kmWjazd, out double kmWyjazd)) continue;
+                double vmax = ParsujDouble(Komorka(row, 3), 80);
+                string pochTekst = Komorka(row, 4);
                 double? poch = string.IsNullOrWhiteSpace(pochTekst) ? (double?)null : ParsujDouble(pochTekst, 0);
-                bool postoj = (Komorka(row, 4).ToUpper() == "TAK");
-                string kod = Komorka(row, 5).ToUpper();
+                bool postoj = (Komorka(row, 5).ToUpper() == "TAK");
+                string kod = Komorka(row, 6).ToUpper();
                 if (string.IsNullOrEmpty(kod)) kod = "BRAK";
                 PunktTrasy pt = new PunktTrasy();
                 pt.Nazwa = nazwa;
@@ -921,7 +1171,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             }
             if (ilePunktow < 2)
             {
-                MessageBox.Show("Wprowadź co najmniej 2 punkty trasy.", "Błąd danych", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                PokazDuzyKomunikat("Wprowadź co najmniej 2 punkty trasy.", "Błąd danych", true);
                 return;
             }
             double aktualnePochylenie = 0.0;
@@ -947,7 +1197,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             double dystansCalkowityM = (double)dystansNarastajacyM.GetValue(ilePunktow - 1);
             if (dystansCalkowityM <= 0)
             {
-                MessageBox.Show("Całkowita długość trasy musi być większa od zera.", "Błąd danych", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                PokazDuzyKomunikat("Całkowita długość trasy musi być większa od zera.", "Błąd danych", true);
                 return;
             }
             int liczbaKrokow = (int)Math.Ceiling(dystansCalkowityM / ds);
@@ -961,7 +1211,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 if (idx > liczbaKrokow) idx = liczbaKrokow;
                 indeksPunktu.SetValue(idx, p);
             }
-            // Przypisanie pochyleń oraz podstawowych prędkości drogowych na odcinkach
             for (int p = 0; p < ilePunktow - 1; p++)
             {
                 int start = (int)indeksPunktu.GetValue(p);
@@ -976,22 +1225,18 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 }
             }
             vLimitMs.SetValue((double)vLimitMs.GetValue(liczbaKrokow - 1), liczbaKrokow);
-            // Wymuszenie postoju na stacji początkowej oraz końcowej (Punkt 3)
             ((PunktTrasy)tempPunkty.GetValue(0)).Postoj = true;
             ((PunktTrasy)tempPunkty.GetValue(ilePunktow - 1)).Postoj = true;
-
-            // Obsługa ZMIANA_LINII/TORU oraz TKM_ZMIANA_LINII/TORU (przejazd przez rozjazdy na bok 40 km/h - działa z postojem i bez postoju) (Punkt 4)
             int krokiZmianyLinii = (int)Math.Ceiling((calkowitaDlugoscM + 50.0) / ds);
             double vBokRozjazdowMs = Math.Min(40.0, vMaxPociaguKmh) / 3.6;
-            for (int p = 1; p < ilePunktow - 1; p++)
+            for (int p = 0; p < ilePunktow - 1; p++)
             {
                 PunktTrasy pt = (PunktTrasy)tempPunkty.GetValue(p);
-                if (pt.Kod == "ZMIANA_LINII/TORU" || pt.Kod == "TKM_ZMIANA_LINII/TORU")
+                if (pt.Kod == "ZMIANA_LINII/TORU" || pt.Kod == "ZMIANA_LINII/TORU_UKRYJ" || pt.Kod == "TKM_ZMIANA_LINII/TORU")
                 {
                     int idxStacji = (int)indeksPunktu.GetValue(p);
-                    int odKroku = idxStacji;
                     int doKroku = Math.Min(liczbaKrokow, idxStacji + krokiZmianyLinii);
-                    for (int i = odKroku; i < doKroku; i++)
+                    for (int i = idxStacji; i < doKroku; i++)
                     {
                         if (vBokRozjazdowMs < (double)vLimitMs.GetValue(i))
                         {
@@ -1000,22 +1245,17 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                     }
                 }
             }
-
-            // Zaciągnięcie ograniczenia prędkości na całą długość składu (Punkt 1)
-            // Obowiązuje przy wzroście prędkości (np. z 60 na 100 km/h) oraz dla kodów OGR/TKM/BRAK (pomijane dla PRZ_CZOLO i zmiany linii/toru)
             int krokiCalkowitejDlugosci = (int)Math.Ceiling(calkowitaDlugoscM / ds);
             double[] vLimitZUwzglSkladuMs = (double[])vLimitMs.Clone();
             for (int p = 0; p < ilePunktow - 2; p++)
             {
-                PunktTrasy ptPunkt = (PunktTrasy)tempPunkty.GetValue(p + 1);
+                PunktTrasy ptPoczOgr = (PunktTrasy)tempPunkty.GetValue(p);
+                PunktTrasy ptKoniecOgr = (PunktTrasy)tempPunkty.GetValue(p + 1);
                 PunktTrasy ptKolejny = (PunktTrasy)tempPunkty.GetValue(p + 2);
-
-                if (ptPunkt.Kod == "PRZ_CZOLO" || ptPunkt.Kod == "ZMIANA_LINII/TORU" || ptPunkt.Kod == "TKM_ZMIANA_LINII/TORU") continue;
-
-                double vPrzedMs = Math.Min(ptPunkt.Vmax, vMaxPociaguKmh) / 3.6;
+                if (ptPoczOgr.Kod == "PRZ_CZOLO" || ptKoniecOgr.Kod == "PRZ_CZOLO") continue;
+                if (ptKoniecOgr.Kod == "ZMIANA_LINII/TORU" || ptKoniecOgr.Kod == "ZMIANA_LINII/TORU_UKRYJ" || ptKoniecOgr.Kod == "TKM_ZMIANA_LINII/TORU") continue;
+                double vPrzedMs = Math.Min(ptKoniecOgr.Vmax, vMaxPociaguKmh) / 3.6;
                 double vPoMs = Math.Min(ptKolejny.Vmax, vMaxPociaguKmh) / 3.6;
-
-                // Zaciągamy niższą prędkość na długość składu tylko wtedy, gdy prędkość rośnie (pociąg musi wyjechać całym składem ze strefy ograniczenia)
                 if (vPoMs > vPrzedMs)
                 {
                     int koniec = (int)indeksPunktu.GetValue(p + 1);
@@ -1030,8 +1270,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 }
             }
             vLimitMs = vLimitZUwzglSkladuMs;
-
-            // Wymuszenie postoju (0 km/h) w punktach z postojem
             for (int p = 0; p < ilePunktow; p++)
             {
                 PunktTrasy pt = (PunktTrasy)tempPunkty.GetValue(p);
@@ -1040,8 +1278,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                     vLimitMs.SetValue(0.0, (int)indeksPunktu.GetValue(p));
                 }
             }
-
-            // Wyznaczenie krzywej hamowania wstecz przed postojami i ograniczeniami
             double ah = kat.OpoznienieHamowania;
             for (int i = liczbaKrokow - 1; i >= 0; i--)
             {
@@ -1055,7 +1291,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             }
             double g = 9.80665;
             double wspMasWirujacych = 1.0;
-            // ETAP 1: Przebieg bazowy (bez TKM), aby poznać maksymalną prędkość osiągalną na każdym odcinku
             double[] vBazoweMs = (double[])vLimitMs.Clone();
             for (int i = 0; i < liczbaKrokow; i++)
             {
@@ -1086,34 +1321,39 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 double a = silaNettoN / (masaCalkowitaKg * wspMasWirujacych);
                 double vNastepneMs = Math.Sqrt(Math.Max(0.0, vMs * vMs + 2.0 * a * ds));
                 double vLimitNast = vLimitMs[i + 1];
-                if (vNastepneMs < 0.8 && vLimitNast > 1.0)
+                if (vNastepneMs < 0.45 && vLimitNast > 1.0)
                 {
-                    MessageBox.Show($"Pociąg o masie całkowitej {masaCalkowitaT:0.0} t jest za ciężki na wzniesieniu {pochKroku} ‰!", "Przeciążenie składu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    PokazDuzyKomunikat($"Pociąg o masie całkowitej {masaCalkowitaT:0.0} t jest za ciężki na wzniesieniu {pochKroku} ‰!", "Przeciążenie składu", true);
                     return;
                 }
                 if (vNastepneMs > vLimitNast) vNastepneMs = vLimitNast;
                 vBazoweMs[i + 1] = vNastepneMs;
             }
-            // Wyznaczenie maksymalnej prędkości osiągalnej na każdym odcinku w przebiegu bazowym
             double[] maxVNaOdcinkuKmh = new double[ilePunktow - 1];
             for (int p = 0; p < ilePunktow - 1; p++)
             {
                 int start = indeksPunktu[p];
-                int koniec = indeksPunktu[p + 1];
+                int koniecDoPostoju = indeksPunktu[ilePunktow - 1];
+                for (int k = p + 1; k < ilePunktow; k++)
+                {
+                    if (tempPunkty[k].Postoj)
+                    {
+                        koniecDoPostoju = indeksPunktu[k];
+                        break;
+                    }
+                }
                 double maxV = 0.0;
-                for (int i = start; i <= koniec; i++)
+                for (int i = start; i <= koniecDoPostoju; i++)
                 {
                     double vk = vBazoweMs[i] * 3.6;
                     if (vk > maxV) maxV = vk;
                 }
                 maxVNaOdcinkuKmh[p] = maxV;
             }
-            // ETAP 2: Główna symulacja ruchu z adaptacyjną obsługą TKM
             double[] vRzeczMs = (double[])vLimitMs.Clone();
             double[] czasKrokuS = new double[liczbaKrokow];
-            bool tkmAktywne = false;
+            bool tkmOczekujeNaWykonanie = false;
             bool tkmFazaHamowania = false;
-            bool tkmWykonanoNaOdcinku = false;
             double tkmCelHamowaniaMs = 0.0;
             int aktualnyOdcinekIdx = -1;
             bool[] odcinekWykonanoTkm = new bool[ilePunktow - 1];
@@ -1132,10 +1372,11 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 {
                     aktualnyOdcinekIdx = odcIdx;
                     PunktTrasy ptStart = tempPunkty[odcIdx];
-                    PunktTrasy ptKoniec = tempPunkty[odcIdx + 1];
-                    tkmAktywne = (ptStart.Postoj && (ptKoniec.Kod == "TKM" || ptKoniec.Kod == "TKM_ZMIANA_LINII/TORU"));
-                    tkmFazaHamowania = false;
-                    tkmWykonanoNaOdcinku = false;
+                    if (ptStart.Postoj)
+                    {
+                        tkmFazaHamowania = false;
+                        tkmOczekujeNaWykonanie = (ptStart.Kod == "TKM" || ptStart.Kod == "TKM_ZMIANA_LINII/TORU");
+                    }
                 }
                 double vMs = vRzeczMs[i];
                 double vKmh = vMs * 3.6;
@@ -1168,12 +1409,10 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 {
                     vNastepneMs = vLimitNast;
                 }
-                // Obsługa próby hamulców w biegu (TKM) na bieżącym odcinku
-                if (tkmAktywne && !tkmWykonanoNaOdcinku)
+                if (tkmOczekujeNaWykonanie)
                 {
-                    PunktTrasy ptKoniec = tempPunkty[aktualnyOdcinekIdx + 1];
-                    double vRozkladowaOdcKmh = Math.Min(ptKoniec.Vmax, vMaxPociaguKmh);
-                    double vProgStandardowyKmh = Math.Min(60.0, vRozkladowaOdcKmh);
+                    double vAktualnyLimitKmh = vLimitMs[i] * 3.6;
+                    double vProgStandardowyKmh = Math.Min(60.0, vAktualnyLimitKmh);
                     double vProgWyzwoleniaKmh = Math.Min(vProgStandardowyKmh, maxVNaOdcinkuKmh[aktualnyOdcinekIdx]);
                     if (!tkmFazaHamowania && vProgWyzwoleniaKmh > 10.0 && vKmh >= vProgWyzwoleniaKmh - 0.5)
                     {
@@ -1189,8 +1428,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                         {
                             vNastepneMs = Math.Min(tkmCelHamowaniaMs, vLimitNast);
                             tkmFazaHamowania = false;
-                            tkmWykonanoNaOdcinku = true;
-                            tkmAktywne = false;
+                            tkmOczekujeNaWykonanie = false;
                             odcinekWykonanoTkm[aktualnyOdcinekIdx] = true;
                         }
                     }
@@ -1199,7 +1437,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 double vSrednieMs = Math.Max(0.5, (vMs + vNastepneMs) / 2.0);
                 czasKrokuS[i] = ds / vSrednieMs;
             }
-            // Zestawienie wyników z automatycznym sumowaniem odcinków z kodem OGR
             int startGrupyIdx = 0;
             double sumaCzasuS = 0.0;
             double maxVGrupy = 0.0;
@@ -1218,7 +1455,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 }
                 if (odcinekWykonanoTkm[p]) byloTkmWGrupie = true;
                 PunktTrasy ptNastepny = tempPunkty[p + 1];
-                if (ptNastepny.Kod != "OGR" || p == ilePunktow - 2)
+                if ((ptNastepny.Kod != "OGR" && ptNastepny.Kod != "PRZ_CZOLO" && ptNastepny.Kod != "ZMIANA_LINII/TORU_UKRYJ") || p == ilePunktow - 2)
                 {
                     double czasMinuty = sumaCzasuS / 60.0;
                     PunktTrasy ptStartGrupy = tempPunkty[startGrupyIdx];
@@ -1245,12 +1482,9 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             double g = 9.80665;
             double masaPojazdu = MasaAktywnaPojazdu(p, kat);
             double masaNapednaT = (p.LiczbaOsi > 0) ? (p.OsieNapedne / p.LiczbaOsi) * masaPojazdu : masaPojazdu;
-
             double mocKw = PobierzAktywnaMocKw(p, wybranaTrakcja);
             double mocW = mocKw * 1000.0;
             double silaKoncowaN = 0.0;
-
-            // 1. PAROWOZY (STA = P)
             if (p.STA == "P" || wybranaTrakcja == "Parowa")
             {
                 double psi = Math.Max(0.05, 0.25 - 0.0071 * Math.Sqrt(Math.Max(0.0, vKmh)));
@@ -1258,15 +1492,10 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 double fMocyN = (vMs < 1.0) ? fPrzyczepnosciN : (mocW / vMs);
                 silaKoncowaN = Math.Min(fPrzyczepnosciN, fMocyN);
             }
-            // 2. SILNIKI ASYNCHRONICZNE AC (STA = T oraz podane PsiA)
             else if (p.STA == "T" && p.PsiA.HasValue)
             {
-                // Stała siła maksymalna Fmax obliczona z PsiA (płaska linia od 0 do Vbazowe)
                 double fMaxN = masaNapednaT * g * p.PsiA.Value * 1000.0;
-
-                // Prędkość bazowa Vb [m/s] ze wzoru: Vb = P / Fmax
                 double vBazoweMs = (fMaxN > 0) ? (mocW / fMaxN) : 0.0;
-
                 if (vMs <= vBazoweMs)
                 {
                     silaKoncowaN = fMaxN;
@@ -1276,7 +1505,6 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                     silaKoncowaN = mocW / vMs;
                 }
             }
-            // 3. SILNIKI DC (STA = N lub brak wartości w PsiA) - wzór Andrewsa
             else
             {
                 double psi = 0.33 / (1.0 + 0.0288 * vMs);
@@ -1284,10 +1512,8 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
                 double fMocyN = (vMs < 1.0) ? fPrzyczepnosciN : (mocW / vMs);
                 silaKoncowaN = Math.Min(fPrzyczepnosciN, fMocyN);
             }
-
             return silaKoncowaN * wspolczynnikSily;
         }
-
         private double ObliczOporPojazdu(PojazdTrakcyjny p, KategoriaPociagu kat, string wybranaTrakcja, double vKmh)
         {
             double g = 9.80665;
@@ -1348,6 +1574,7 @@ lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi
             public double VmaxKmh { get; set; }
             public double? PsiA { get; set; }
             public string RodzinaTW { get; set; }
+            public string Uwagi { get; set; }
         }
         private class KategoriaPociagu
         {
