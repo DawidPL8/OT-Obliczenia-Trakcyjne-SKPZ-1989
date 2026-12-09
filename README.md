@@ -65,13 +65,13 @@ Baza taboru jest zapisana w pliku tekstowym/CSV z separatorem w postaci średnik
 Aktualne dane techniczne oraz parametry trakcyjne współczesnych pojazdów zarejestrowanych na sieci kolejowej w Polsce (niezbędne do uzupełnienia bazy taboru) znajdują się w **Załączniku nr 13** (*Wykaz zarejestrowanych pojazdów trakcyjnych w aplikacji ISZTP i SKRJ – Obliczenia trakcyjne*) do aktualnego Regulaminu sieci PKP Polskie Linie Kolejowe S.A.:
 👉https://www.plk-sa.pl/udostepnianie-infrastruktury-kolejowej/zasady-udostepniania-infrastruktury-kolejowej/regulamin-sieci/regulamin-sieci-2025/2026/
 
-Rodzaje pociągów  Skróty rodzajów pociągów stosowane w konstrukcji rozkładów jazdy   B. ZAŁĄCZNIKI 6.3. Wzór wniosku o przydzielenie trasy pociągu z instrukcją wypełniania wniosku
+Rodzaje pociągów  Skróty rodzajów pociągów stosowane w konstrukcji rozkładów jazdy  Regulamin sieci  B. ZAŁĄCZNIKI 6.3. Wzór wniosku o przydzielenie trasy pociągu z instrukcją wypełniania wniosku
 https://www.plk-sa.pl/udostepnianie-infrastruktury-kolejowej/zasady-udostepniania-infrastruktury-kolejowej/regulamin-sieci/regulamin-sieci-2025/2026/
 
 **EN:**
 Up-to-date technical data and traction parameters for modern traction units registered on the Polish railway network (to be used when expanding the rolling stock database) can be found in **Annex 13** (*List of registered traction units in the ISZTP and SKRJ application – Traction Assessment*) to the current PKP Polskie Linie Kolejowe S.A. Network Statement:
 👉https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/network-statement-2025/2026/
 
-Abbreviations of types of trains used in construction of timetables  B. ANNEXES 6.3. Template of the Application for train path allocation – timetable 2025/2026 and instructions about filling-up the Application
+Abbreviations of types of trains used in construction of timetables  NETWORK STATEMENT  B. ANNEXES 6.3. Template of the Application for train path allocation – timetable 2025/2026 and instructions about filling-up the Application
 https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/network-statement-2025/2026/
 
