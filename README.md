@@ -67,5 +67,5 @@ Aktualne dane techniczne oraz parametry trakcyjne współczesnych pojazdów zare
 
 **EN:**
 Up-to-date technical data and traction parameters for modern traction units registered on the Polish railway network (to be used when expanding the rolling stock database) can be found in **Annex 13** (*List of registered traction units in the ISZTP and SKRJ application – Traction Assessment*) to the current PKP Polskie Linie Kolejowe S.A. Network Statement:
-👉https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/)](https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/network-statement-2025/2026/
+👉https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/network-statement-2025/2026/
 
