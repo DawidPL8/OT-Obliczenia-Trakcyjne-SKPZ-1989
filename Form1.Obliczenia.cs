@@ -11,113 +11,115 @@ namespace OTSKPZ1989_
     {
         private void ZbudujSlownikKategorii()
         {
-            tablicaKategorii = new KategoriaPociagu[]
-            {
-                new KategoriaPociagu("E - Ekspresowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("P - Pośpieszny parowy", 0.50, "PAS"),
-                new KategoriaPociagu("D - Osobowy dalekobieżny parowy", 0.50, "PAS"),
-                new KategoriaPociagu("M - Osobowy miejscowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("O - Osobowo-towarowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("EE - Ekspresowy elektryczny", 1.00, "PAS"),
-                new KategoriaPociagu("PE - Pośpieszny elektryczny", 0.85, "PAS"),
-                new KategoriaPociagu("DE - Osobowy dalekobieżny elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("ME - Osobowy miejscowy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("OE - Osobowo-towarowy elektryczny", 0.60, "PAS"),
-                new KategoriaPociagu("EJ - Ekspresowy EZT", 1.00, "ZT"),
-                new KategoriaPociagu("PJ - Pośpieszny EZT", 0.85, "ZT"),
-                new KategoriaPociagu("DJ - Osobowy dalekobieżny EZT", 0.75, "ZT"),
-                new KategoriaPociagu("MJ - Osobowy miejscowy EZT", 0.75, "ZT"),
-                new KategoriaPociagu("ES - Ekspresowy spalinowy", 1.00, "PAS"),
-                new KategoriaPociagu("PS - Pośpieszny spalinowy", 0.85, "PAS"),
-                new KategoriaPociagu("DS - Osobowy dalekobieżny spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("MS - Osobowy miejscowy spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("OS - Osobowo-towarowy spalinowy", 0.60, "PAS"),
-                new KategoriaPociagu("EM - Ekspresowy SZT", 1.00, "ZT"),
-                new KategoriaPociagu("PM - Pośpieszny SZT", 0.85, "ZT"),
-                new KategoriaPociagu("DM - Osobowy dalekobieżny SZT", 0.75, "ZT"),
-                new KategoriaPociagu("MM - Osobowy miejscowy SZT", 0.75, "ZT"),
-                new KategoriaPociagu("OM - Osobowo-towarowy SZT", 0.60, "ZT"),
-                new KategoriaPociagu("TO - Towarowo-osobowy parowy", 0.45, "TOW"),
-                new KategoriaPociagu("TX - Przesyłkowo-ekspresowy parowy", 0.45, "TOW"),
-                new KategoriaPociagu("TP - Towarowy pośpieszny parowy", 0.45, "TOW"),
-                new KategoriaPociagu("TN - Towarowy niemasowy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TM - Towarowy masowy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TB - Towarowy odcinkowy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TZ - Towarowy zbiorowy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TK - Towarowy zdawczy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TKL - Towarowy zdawczy na linii parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TG - Towarowy gospodarczy parowy", 0.40, "TOW"),
-                new KategoriaPociagu("TOE - Towarowo-osobowy elektryczny", 0.60, "TOW"),
-                new KategoriaPociagu("TXE - Przesyłkowo-ekspresowy elektryczny", 0.60, "TOW"),
-                new KategoriaPociagu("TPE - Towarowy pośpieszny elektryczny", 0.60, "TOW"),
-                new KategoriaPociagu("TNE - Towarowy niemasowy elektryczny", 0.50, "TOW"),
-                new KategoriaPociagu("TME - Towarowy masowy elektryczny", 0.45, "TOW"),
-                new KategoriaPociagu("TBE - Towarowy odcinkowy elektryczny", 0.50, "TOW"),
-                new KategoriaPociagu("TZE - Towarowy zbiorowy elektryczny", 0.50, "TOW"),
-                new KategoriaPociagu("TKE - Towarowy zdawczy elektryczny", 0.45, "TOW"),
-                new KategoriaPociagu("TKLE - Towarowy zdawczy na linii elektryczny", 0.45, "TOW"),
-                new KategoriaPociagu("TGE - Towarowy gospodarczy elektryczny", 0.42, "TOW"),
-                new KategoriaPociagu("TOS - Towarowo-osobowy spalinowy", 0.60, "TOW"),
-                new KategoriaPociagu("TOM - Towarowo-osobowy SZT", 0.60, "ZT"),
-                new KategoriaPociagu("TXS - Przesyłkowo-ekspresowy spalinowy", 0.60, "TOW"),
-                new KategoriaPociagu("TPS - Towarowy pośpieszny spalinowy", 0.60, "TOW"),
-                new KategoriaPociagu("TNS - Towarowy niemasowy spalinowy", 0.50, "TOW"),
-                new KategoriaPociagu("TMS - Towarowy masowy spalinowy", 0.45, "TOW"),
-                new KategoriaPociagu("TBS - Towarowy odcinkowy spalinowy", 0.50, "TOW"),
-                new KategoriaPociagu("TZS - Towarowy zbiorowy spalinowy", 0.50, "TOW"),
-                new KategoriaPociagu("TKS - Towarowy zdawczy spalinowy", 0.45, "TOW"),
-                new KategoriaPociagu("TKLS - Towarowy zdawczy na linii spalinowy", 0.45, "TOW"),
-                new KategoriaPociagu("TGS - Towarowy gospodarczy spalinowy", 0.42, "TOW"),
-                new KategoriaPociagu("R - Ratunkowy parowy", 0.45, "PAS"),
-                new KategoriaPociagu("C - Próbny i doświadczalny parowy", 0.45, "PAS"),
-                new KategoriaPociagu("N - Inspekcyjny parowy", 0.45, "PAS"),
-                new KategoriaPociagu("SDŁ - Pocztowo-bagażowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("SD - Próżny osobowy (>200 km) parowy", 0.50, "PAS"),
-                new KategoriaPociagu("SP - Próżny osobowy (<200 km) parowy", 0.50, "PAS"),
-                new KategoriaPociagu("S - Próżny pasażerski węzłowy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("W - Pracowniczy parowy", 0.50, "PAS"),
-                new KategoriaPociagu("L - Parowóz luzem", 0.50, "LUZ"),
-                new KategoriaPociagu("RE - Ratunkowy elektryczny", 0.55, "PAS"),
-                new KategoriaPociagu("CE - Próbny i doświadczalny elektryczny", 0.60, "PAS"),
-                new KategoriaPociagu("NE - Inspekcyjny elektryczny", 0.60, "PAS"),
-                new KategoriaPociagu("SDŁE - Pocztowo-bagażowy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SDE - Próżny osobowy (>200 km) elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SPE - Próżny osobowy (<200 km) elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("SE - Próżny pasażerski węzłowy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("WE - Pracowniczy elektryczny", 0.75, "PAS"),
-                new KategoriaPociagu("LE - Lokomotywa elektryczna luzem", 0.75, "LUZ"),
-                new KategoriaPociagu("RJ - Ratunkowy EZT (próżny)", 0.55, "ZT_LUZ"),
-                new KategoriaPociagu("CJ - Próbny i doświadczalny EZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("NJ - Inspekcyjny EZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("SDJ - Próżny osobowy (>200 km) EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SPJ - Próżny osobowy (<200 km) EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SJ - Próżny pasażerski węzłowy EZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("WJ - Pracowniczy EZT", 0.75, "ZT"),
-                new KategoriaPociagu("LJ - EZT luzem (próżny)", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("RS - Ratunkowy spalinowy", 0.55, "PAS"),
-                new KategoriaPociagu("CS - Próbny i doświadczalny spalinowy", 0.60, "PAS"),
-                new KategoriaPociagu("NS - Inspekcyjny spalinowy", 0.60, "PAS"),
-                new KategoriaPociagu("SDŁS - Pocztowo-bagażowy spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("SDS - Próżny osobowy (>200 km) spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("SPS - Próżny osobowy (<200 km) spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("SS - Próżny pasażerski węzłowy spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("WS - Pracowniczy spalinowy", 0.75, "PAS"),
-                new KategoriaPociagu("LS - Lokomotywa spalinowa luzem", 0.65, "LUZ"),
-                new KategoriaPociagu("RM - Ratunkowy SZT (próżny)", 0.55, "ZT_LUZ"),
-                new KategoriaPociagu("CM - Próbny i doświadczalny SZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("NM - Inspekcyjny SZT (próżny)", 0.60, "ZT_LUZ"),
-                new KategoriaPociagu("SDM - Próżny osobowy (>200 km) SZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SPM - Próżny osobowy (<200 km) SZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("SM - Próżny pasażerski węzłowy SZT", 0.75, "ZT_LUZ"),
-                new KategoriaPociagu("WM - Pracowniczy SZT", 0.75, "ZT"),
-                new KategoriaPociagu("LM - SZT luzem (próżny)", 0.65, "ZT_LUZ")
-            };
+            WczytajKategorieZPliku(sciezkaRodzPoc);
         }
 
+        private void WczytajKategorieZPliku(string sciezka)
+        {
+            if (!File.Exists(sciezka))
+            {
+                File.WriteAllLines(sciezka, new string[] {
+            "skrot_rodz.poc;a_h[m/s2]",
+            "E;0,50",
+            "EE;1,00",
+            "EJ;1,00",
+            "ES;1,00",
+            "EM;1,00",
+            "P;0,50",
+            "TKMS;0,45"
+        }, Encoding.UTF8);
+            }
+
+            string[] linie = File.ReadAllLines(sciezka, Encoding.UTF8);
+            KategoriaPociagu[] tymczasowa = new KategoriaPociagu[linie.Length];
+            int licznik = 0;
+
+            for (int i = 0; i < linie.Length; i++)
+            {
+                string linia = PobierzElement(linie, i);
+                if (string.IsNullOrWhiteSpace(linia) || linia.StartsWith("#") || linia.StartsWith("skrot_rodz", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                string[] cz = linia.Split(';');
+                if (cz.Length < 2) continue;
+
+                string skrot = PobierzElement(cz, 0);
+                double ah = ParsujDouble(PobierzElement(cz, 1), 0.50);
+
+                tymczasowa[licznik++] = new KategoriaPociagu(skrot, ah);
+            }
+
+            tablicaKategorii = new KategoriaPociagu[licznik];
+            for (int i = 0; i < licznik; i++)
+            {
+                tablicaKategorii[i] = tymczasowa[i];
+            }
+
+            if (cmbKodPociagu != null)
+            {
+                string poprzedniWybor = cmbKodPociagu.SelectedItem?.ToString();
+                cmbKodPociagu.Items.Clear();
+                for (int i = 0; i < tablicaKategorii.Length; i++)
+                {
+                    cmbKodPociagu.Items.Add(tablicaKategorii[i].Opis);
+                }
+
+                if (cmbKodPociagu.Items.Count > 0)
+                {
+                    int idx = (poprzedniWybor != null) ? cmbKodPociagu.Items.IndexOf(poprzedniWybor) : -1;
+                    cmbKodPociagu.SelectedIndex = (idx >= 0) ? idx : 0;
+                }
+            }
+        }
+
+
+        private PojazdTrakcyjny ZnajdzPojazdPoSerii(string seria)
+        {
+            if (string.IsNullOrWhiteSpace(seria) || tablicaTaboru == null || tablicaTaboru.Length == 0) return null;
+            string szukana = seria.Trim();
+            for (int i = 0; i < tablicaTaboru.Length; i++)
+            {
+                PojazdTrakcyjny p = (PojazdTrakcyjny)tablicaTaboru.GetValue(i);
+                if (string.Equals(p.Seria, szukana, StringComparison.OrdinalIgnoreCase))
+                    return p;
+            }
+            return null;
+        }
+
+        private void PodepnijZdarzeniaPolaPojazdu(TextBox txt, ComboBox cmbTrakcja, int numerPojazdu)
+        {
+            txt.AutoCompleteMode = AutoCompleteMode.SuggestAppend;
+            txt.AutoCompleteSource = AutoCompleteSource.CustomSource;
+
+            Action zatwierdzPojazd = () =>
+            {
+            PojazdTrakcyjny p = ZnajdzPojazdPoSerii(txt.Text);
+            if (p != null)
+            {
+                txt.Text = p.Seria;
+            }
+            AktualizujListeTrakcji(txt, cmbTrakcja);
+            if (numerPojazdu == 1 || numerPojazdu == 2)
+                    AktualizujDostepneRolePojazdow();
+                else
+                    AktualizujRolePojazdu3();
+                OdswiezKoloryPol();
+            };
+            txt.TextChanged += (s, e) => OdswiezKoloryPol();
+            txt.Leave += (s, e) => zatwierdzPojazd();
+            txt.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    zatwierdzPojazd();
+                    this.SelectNextControl(txt, true, true, true, true);
+                }
+            };
+        }
         private void ZbudujZakladkeObliczenia(TabPage tab, Font duzaCzcionka, Font duzaCzcionkaPogrubiona)
         {
             Panel pnlGora = new Panel { Dock = DockStyle.Top, Height = 235, Padding = new Padding(8), BackColor = Color.FromArgb(212, 208, 200) };
-
             Label lblPrzew = new Label { Text = "Przewoźnik:", Location = new Point(12, 12), AutoSize = true, Font = duzaCzcionkaPogrubiona };
             cmbPrzewoznik = new ComboBox { Location = new Point(150, 8), Width = 380, DropDownStyle = ComboBoxStyle.DropDownList };
             Button btnOdswiezSlowniki = new Button { Text = "Odśwież tabor/przewoźnicy (.txt)", Location = new Point(550, 6), Size = new Size(320, 36), Cursor = Cursors.Hand };
@@ -132,29 +134,55 @@ namespace OTSKPZ1989_
             btnPomocTrasa.Click += (s, e) => OtworzPlikInstrukcji("INSTRUKCJA_TRASY.txt");
             Button btnPomocTabor = new Button { Text = "Instrukcja taboru (.txt)", Location = new Point(1115, 6), Size = new Size(225, 36), Cursor = Cursors.Hand };
             btnPomocTabor.Click += (s, e) => OtworzPlikInstrukcji("INSTRUKCJA_TABORU.txt");
-            Label lblP1 = new Label { Text = "Pojazd I (Czoło):", Location = new Point(12, 58), AutoSize = true, Font = duzaCzcionkaPogrubiona };
-            cmbPojazd1 = new ComboBox { Location = new Point(175, 54), Width = 175, DropDownStyle = ComboBoxStyle.DropDownList };
-            cmbPojazd1.SelectedIndexChanged += (s, e) => { AktualizujListeTrakcji(cmbPojazd1, cmbTrakcja1); AktualizujDostepneRolePojazdow(); OdswiezKoloryPol(); };
-            Label lblP2 = new Label { Text = "Pojazd II:", Location = new Point(365, 58), AutoSize = true };
-            cmbPojazd2 = new ComboBox { Location = new Point(455, 54), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-            cmbPojazd2.SelectedIndexChanged += (s, e) => { AktualizujListeTrakcji(cmbPojazd2, cmbTrakcja2); AktualizujDostepneRolePojazdow(); OdswiezKoloryPol(); };
-            cmbRola2 = new ComboBox { Location = new Point(628, 54), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-            cmbRola2.SelectedIndexChanged += (s, e) => { AktualizujRolePojazdu3(); OdswiezKoloryPol(); };
-            Label lblP3 = new Label { Text = "Pojazd III:", Location = new Point(865, 58), AutoSize = true };
-            cmbPojazd3 = new ComboBox { Location = new Point(960, 54), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-            cmbPojazd3.SelectedIndexChanged += (s, e) => { AktualizujListeTrakcji(cmbPojazd3, cmbTrakcja3); AktualizujRolePojazdu3(); OdswiezKoloryPol(); };
-            cmbRola3 = new ComboBox { Location = new Point(1133, 54), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
-            cmbRola3.SelectedIndexChanged += (s, e) => OdswiezKoloryPol();
             Label lblTr1 = new Label { Text = "Trakcja:", Location = new Point(95, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja1 = new ComboBox { Location = new Point(175, 98), Width = 175, DropDownStyle = ComboBoxStyle.DropDownList };
             Label lblTr2 = new Label { Text = "Trakcja:", Location = new Point(375, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja2 = new ComboBox { Location = new Point(455, 98), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
             Label lblTr3 = new Label { Text = "Trakcja:", Location = new Point(880, 102), AutoSize = true, ForeColor = Color.FromArgb(40, 70, 110) };
             cmbTrakcja3 = new ComboBox { Location = new Point(960, 98), Width = 165, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+            Label lblP1 = new Label { Text = "Pojazd I (Czoło):", Location = new Point(12, 58), AutoSize = true, Font = duzaCzcionkaPogrubiona };
+            txtPojazd1 = new TextBox { Location = new Point(175, 54), Width = 175 };
+            PodepnijZdarzeniaPolaPojazdu(txtPojazd1, cmbTrakcja1, 1);
+            Label lblP2 = new Label { Text = "Pojazd II:", Location = new Point(365, 58), AutoSize = true };
+            txtPojazd2 = new TextBox { Location = new Point(455, 54), Width = 165 };
+            PodepnijZdarzeniaPolaPojazdu(txtPojazd2, cmbTrakcja2, 2);
+            cmbRola2 = new ComboBox { Location = new Point(628, 54), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+            cmbRola2.SelectedIndexChanged += (s, e) => { AktualizujRolePojazdu3(); OdswiezKoloryPol(); };
+            Label lblP3 = new Label { Text = "Pojazd III:", Location = new Point(865, 58), AutoSize = true };
+            txtPojazd3 = new TextBox { Location = new Point(960, 54), Width = 165 };
+            PodepnijZdarzeniaPolaPojazdu(txtPojazd3, cmbTrakcja3, 3);
+            cmbRola3 = new ComboBox { Location = new Point(1133, 54), Width = 220, DropDownStyle = ComboBoxStyle.DropDownList, FlatStyle = FlatStyle.Flat };
+            cmbRola3.SelectedIndexChanged += (s, e) => OdswiezKoloryPol();
             Label lblKat = new Label { Text = "Rodz. poc.:", Location = new Point(12, 148), AutoSize = true };
-            cmbKodPociagu = new ComboBox { Location = new Point(125, 144), Width = 385, DropDownStyle = ComboBoxStyle.DropDownList };
+            cmbKodPociagu = new ComboBox { Location = new Point(125, 144), Width = 135, DropDownStyle = ComboBoxStyle.DropDownList };
             foreach (KategoriaPociagu kp in tablicaKategorii) cmbKodPociagu.Items.Add(kp.Opis);
-            cmbKodPociagu.SelectedIndex = 0;
+            if (cmbKodPociagu.Items.Count > 0) cmbKodPociagu.SelectedIndex = 0;
+
+            Button btnImportRodzPoc = new Button
+            {
+                Text = "Import",
+                Location = new Point(268, 142),
+                Size = new Size(110, 36),
+                Cursor = Cursors.Hand
+            };
+            btnImportRodzPoc.Click += (s, e) =>
+            {
+                using (OpenFileDialog ofd = new OpenFileDialog { Filter = FiltrTxt, InitialDirectory = AppDomain.CurrentDomain.BaseDirectory })
+                {
+                    if (ofd.ShowDialog() == DialogResult.OK)
+                    {
+                        string docelowyPlik = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "rodzpoc.txt");
+                        if (!string.Equals(Path.GetFullPath(ofd.FileName), Path.GetFullPath(docelowyPlik), StringComparison.OrdinalIgnoreCase))
+                        {
+                            File.Copy(ofd.FileName, docelowyPlik, true);
+                        }
+                        sciezkaRodzPoc = docelowyPlik;
+                        WczytajKategorieZPliku(sciezkaRodzPoc);
+                        PokazDuzyKomunikat($"Zaimportowano i zapamiętano rodzaje pociągów z pliku:\n{Path.GetFileName(ofd.FileName)}", "Import", false);
+                    }
+                }
+            };
+
             Label lblMasa = new Label { Text = "Brutto:", Location = new Point(525, 148), AutoSize = true };
             txtMasaBrutto = new TextBox { Location = new Point(600, 144), Width = 85, Text = "" };
             txtMasaBrutto.TextChanged += (s, e) => OdswiezKoloryPol();
@@ -180,20 +208,21 @@ namespace OTSKPZ1989_
             txtVMaxPociagu = new TextBox { Location = new Point(1210, 189), Width = 75, Text = "" };
             pnlGora.Controls.AddRange(new Control[] {
 lblPrzew, cmbPrzewoznik, btnOdswiezSlowniki, btnPomocTrasa, btnPomocTabor,
-lblP1, cmbPojazd1, lblTr1, cmbTrakcja1,
-lblP2, cmbPojazd2, cmbRola2, lblTr2, cmbTrakcja2,
-lblP3, cmbPojazd3, cmbRola3, lblTr3, cmbTrakcja3,
-lblKat, cmbKodPociagu, lblMasa, txtMasaBrutto, lblDlugosc, txtDlugoscWagonow,
+lblP1, txtPojazd1, lblTr1, cmbTrakcja1,
+lblP2, txtPojazd2, cmbRola2, lblTr2, cmbTrakcja2,
+lblP3, txtPojazd3, cmbRola3, lblTr3, cmbTrakcja3,
+lblKat, cmbKodPociagu, btnImportRodzPoc, lblMasa, txtMasaBrutto, lblDlugosc, txtDlugoscWagonow,
+
 lblTypWagonow, cmbTypWagonow, lblOsie, txtLiczbaOsi,
 lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, lblVMaxPoc, txtVMaxPociagu
 });
             Panel pnlDol = new Panel { Dock = DockStyle.Bottom, Height = 58, Padding = new Padding(8), BackColor = Color.FromArgb(212, 208, 200) };
-            lblPodsumowanie = new Label { Text = "Kliknij przycisk Oblicz, aby uruchomić symulację.", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = duzaCzcionkaPogrubiona };
+            lblPodsumowanie = new Label { Text = "", Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Font = duzaCzcionkaPogrubiona };
             Button btnEksportWynikow = new Button { Text = "Eksportuj wyniki (.txt)", Dock = DockStyle.Right, Width = 225, Cursor = Cursors.Hand };
             btnEksportWynikow.Click += BtnEksportWynikow_Click;
             btnOblicz = new Button
             {
-                Text = "Oblicz",
+                Text = "Oblicz czasy",
                 Dock = DockStyle.Right,
                 Width = 175,
                 BackColor = Color.FromArgb(0, 102, 204),
@@ -233,8 +262,8 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             dgvTrasaObliczenia.CellValueChanged += (s, e) => { OdswiezKoloryPol(); SynchronizujTabele(dgvTrasaObliczenia, dgvTrasaGenerator); };
             dgvTrasaObliczenia.RowsAdded += (s, e) => OdswiezKoloryPol();
             dgvTrasaObliczenia.RowsRemoved += (s, e) => SynchronizujTabele(dgvTrasaObliczenia, dgvTrasaGenerator);
-            dgvTrasaObliczenia.Columns.Add(new DataGridViewTextBoxColumn { Name = "NrLinii", HeaderText = "Nr linii", FillWeight = 45 });
-            dgvTrasaObliczenia.Columns.Add(new DataGridViewTextBoxColumn { Name = "Punkt", HeaderText = "Punkt eksploatacyjny", FillWeight = 155 });
+            dgvTrasaObliczenia.Columns.Add(new DataGridViewTextBoxColumn { Name = "NrLinii", HeaderText = "NrLinii_Tor", FillWeight = 70 });
+            dgvTrasaObliczenia.Columns.Add(new DataGridViewTextBoxColumn { Name = "Punkt", HeaderText = "Punkt eksploatacyjny", FillWeight = 150 });
             dgvTrasaObliczenia.Columns.Add("Km", "Kilometraż [km]");
             dgvTrasaObliczenia.Columns.Add("Vmax", "V drog. [km/h]");
             dgvTrasaObliczenia.Columns.Add("Pochylenie", "Pochylenie [‰]");
@@ -292,6 +321,12 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
         {
             Color kolorMorski = Color.FromArgb(0, 175, 175);
             Color kolorBialy = Color.White;
+            Color kolorBlad = Color.FromArgb(255, 190, 190);
+            if (txtPojazd1 != null)
+            {
+                bool poprawny1 = (ZnajdzPojazdPoSerii(txtPojazd1.Text) != null);
+                txtPojazd1.BackColor = poprawny1 ? kolorBialy : kolorBlad;
+            }
             if (txtMasaBrutto != null) txtMasaBrutto.BackColor = string.IsNullOrWhiteSpace(txtMasaBrutto.Text) ? kolorMorski : kolorBialy;
             if (txtDlugoscWagonow != null) txtDlugoscWagonow.BackColor = string.IsNullOrWhiteSpace(txtDlugoscWagonow.Text) ? kolorMorski : kolorBialy;
             if (cmbTypWagonow != null && txtLiczbaOsi != null)
@@ -300,17 +335,27 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
                 txtLiczbaOsi.Enabled = czyPasazerskie;
                 txtLiczbaOsi.BackColor = !czyPasazerskie ? SystemColors.Control : (string.IsNullOrWhiteSpace(txtLiczbaOsi.Text) ? kolorMorski : kolorBialy);
             }
-            if (cmbRola2 != null)
+            if (cmbRola2 != null && txtPojazd2 != null)
             {
                 bool aktywny2 = (cmbRola2.SelectedItem != null && cmbRola2.SelectedItem.ToString() != "Brak");
-                cmbPojazd2.BackColor = aktywny2 ? kolorBialy : kolorMorski;
+                bool wpisany2 = !string.IsNullOrWhiteSpace(txtPojazd2.Text);
+                bool poprawny2 = (ZnajdzPojazdPoSerii(txtPojazd2.Text) != null);
+                if (wpisany2 && !poprawny2)
+                    txtPojazd2.BackColor = kolorBlad;
+                else
+                    txtPojazd2.BackColor = aktywny2 ? kolorBialy : kolorMorski;
                 cmbRola2.BackColor = aktywny2 ? kolorBialy : kolorMorski;
                 cmbTrakcja2.BackColor = aktywny2 ? kolorBialy : kolorMorski;
             }
-            if (cmbRola3 != null)
+            if (cmbRola3 != null && txtPojazd3 != null)
             {
                 bool aktywny3 = (cmbRola3.SelectedItem != null && cmbRola3.SelectedItem.ToString() != "Brak");
-                cmbPojazd3.BackColor = aktywny3 ? kolorBialy : kolorMorski;
+                bool wpisany3 = !string.IsNullOrWhiteSpace(txtPojazd3.Text);
+                bool poprawny3 = (ZnajdzPojazdPoSerii(txtPojazd3.Text) != null);
+                if (wpisany3 && !poprawny3)
+                    txtPojazd3.BackColor = kolorBlad;
+                else
+                    txtPojazd3.BackColor = aktywny3 ? kolorBialy : kolorMorski;
                 cmbRola3.BackColor = aktywny3 ? kolorBialy : kolorMorski;
                 cmbTrakcja3.BackColor = aktywny3 ? kolorBialy : kolorMorski;
             }
@@ -328,23 +373,25 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
                 }
             }
         }
-        private void AktualizujListeTrakcji(ComboBox cmbPojazd, ComboBox cmbTrakcja)
+        private void AktualizujListeTrakcji(TextBox txtPojazd, ComboBox cmbTrakcja)
         {
+            string poprzedniaTrakcja = cmbTrakcja.SelectedItem != null ? cmbTrakcja.SelectedItem.ToString() : null;
             cmbTrakcja.Items.Clear();
-            if (tablicaTaboru.Length == 0 || cmbPojazd.SelectedIndex < 0) return;
-            PojazdTrakcyjny p = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd.SelectedIndex);
+            PojazdTrakcyjny p = ZnajdzPojazdPoSerii(txtPojazd.Text);
+            if (p == null) return;
             if (p.MocParowaKw > 0) cmbTrakcja.Items.Add("Parowa");
             if (p.MocSpalinowaKw > 0) cmbTrakcja.Items.Add("Spalinowa");
             if (p.Moc3kVKw > 0) cmbTrakcja.Items.Add("3 kV DC");
             if (p.Moc25kVKw > 0) cmbTrakcja.Items.Add("25 kV AC");
             if (cmbTrakcja.Items.Count == 0) cmbTrakcja.Items.Add("Spalinowa");
-            cmbTrakcja.SelectedIndex = 0;
+            int idx = (poprzedniaTrakcja != null) ? cmbTrakcja.Items.IndexOf(poprzedniaTrakcja) : -1;
+            cmbTrakcja.SelectedIndex = (idx >= 0) ? idx : 0;
         }
-        private PojazdTrakcyjny PobierzPojazdZCombo(ComboBox cmb) => (tablicaTaboru.Length == 0 || cmb.SelectedIndex < 0) ? null : (PojazdTrakcyjny)tablicaTaboru.GetValue(cmb.SelectedIndex);
-        private bool CzyParowoz(ComboBox cmbPojazd, ComboBox cmbTrakcja)
+        private PojazdTrakcyjny PobierzPojazdZPola(TextBox txt) => ZnajdzPojazdPoSerii(txt.Text);
+        private bool CzyParowoz(TextBox txtPojazd, ComboBox cmbTrakcja)
         {
             if (cmbTrakcja.SelectedItem != null && cmbTrakcja.SelectedItem.ToString() == "Parowa") return true;
-            PojazdTrakcyjny p = PobierzPojazdZCombo(cmbPojazd);
+            PojazdTrakcyjny p = PobierzPojazdZPola(txtPojazd);
             return p != null && (p.TrakcjaOpory == "P" || p.STA == "P");
         }
         private bool CzyKompatybilneDoTrakcjiWielokrotnej(PojazdTrakcyjny p1, PojazdTrakcyjny p2)
@@ -366,10 +413,10 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
         }
         private void AktualizujDostepneRolePojazdow()
         {
-            PojazdTrakcyjny p1 = PobierzPojazdZCombo(cmbPojazd1);
-            PojazdTrakcyjny p2 = PobierzPojazdZCombo(cmbPojazd2);
+            PojazdTrakcyjny p1 = PobierzPojazdZPola(txtPojazd1);
+            PojazdTrakcyjny p2 = PobierzPojazdZPola(txtPojazd2);
             string poprz = cmbRola2.SelectedItem != null ? cmbRola2.SelectedItem.ToString() : "Brak";
-            bool par = CzyParowoz(cmbPojazd1, cmbTrakcja1) || CzyParowoz(cmbPojazd2, cmbTrakcja2);
+            bool par = CzyParowoz(txtPojazd1, cmbTrakcja1) || CzyParowoz(txtPojazd2, cmbTrakcja2);
             bool zt = (p1 != null && p1.Typ == "ZT") || (p2 != null && p2.Typ == "ZT");
             cmbRola2.Items.Clear();
             cmbRola2.Items.Add("Brak");
@@ -382,11 +429,11 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
         }
         private void AktualizujRolePojazdu3()
         {
-            PojazdTrakcyjny p1 = PobierzPojazdZCombo(cmbPojazd1);
-            PojazdTrakcyjny p3 = PobierzPojazdZCombo(cmbPojazd3);
+            PojazdTrakcyjny p1 = PobierzPojazdZPola(txtPojazd1);
+            PojazdTrakcyjny p3 = PobierzPojazdZPola(txtPojazd3);
             string rola2 = cmbRola2.SelectedItem != null ? cmbRola2.SelectedItem.ToString() : "Brak";
             string poprz = cmbRola3.SelectedItem != null ? cmbRola3.SelectedItem.ToString() : "Brak";
-            bool par = CzyParowoz(cmbPojazd1, cmbTrakcja1) || CzyParowoz(cmbPojazd2, cmbTrakcja2) || CzyParowoz(cmbPojazd3, cmbTrakcja3);
+            bool par = CzyParowoz(txtPojazd1, cmbTrakcja1) || CzyParowoz(txtPojazd2, cmbTrakcja2) || CzyParowoz(txtPojazd3, cmbTrakcja3);
             bool zt = (p1 != null && p1.Typ == "ZT") || (p3 != null && p3.Typ == "ZT");
             cmbRola3.Items.Clear();
             cmbRola3.Items.Add("Brak");
@@ -409,8 +456,7 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             {
                 File.WriteAllLines(sciezkaTabor, new string[] {
 "# Seria;Typ(LOK/ZT);Opory(E/S/P/Klasyczne/Nowoczesne/HS/HS+);STA(T/N/P);P_Parowa;P_Spalinowa;P_3kV;P_25kV;Masa_Prozny_t;Masa_Ladowny_t;Tender_t;Dlugosc_m;L_osi;N_napednych;Vmax_kmh;PsiA",
-"ST44;LOK;S;N;;1472;;;116.5;116.5;0;18;6;6;100;",
-
+"ST44;LOK;S;N;;1472;;;116.5;116.5;0;18;6;6;100;"
 }, Encoding.UTF8);
             }
             if (tylkoTrasa || !File.Exists(sciezkaTrasa))
@@ -476,21 +522,24 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
                 temp.SetValue(p, licznik++);
             }
             tablicaTaboru = new PojazdTrakcyjny[licznik];
-            cmbPojazd1.Items.Clear(); cmbPojazd2.Items.Clear(); cmbPojazd3.Items.Clear();
+            AutoCompleteStringCollection zrodloPodpowiedzi = new AutoCompleteStringCollection();
             for (int i = 0; i < licznik; i++)
             {
                 PojazdTrakcyjny poj = (PojazdTrakcyjny)temp.GetValue(i);
                 tablicaTaboru.SetValue(poj, i);
-                cmbPojazd1.Items.Add(poj.Seria);
-                cmbPojazd2.Items.Add(poj.Seria);
-                cmbPojazd3.Items.Add(poj.Seria);
+                zrodloPodpowiedzi.Add(poj.Seria);
             }
+            txtPojazd1.AutoCompleteCustomSource = zrodloPodpowiedzi;
+            txtPojazd2.AutoCompleteCustomSource = zrodloPodpowiedzi;
+            txtPojazd3.AutoCompleteCustomSource = zrodloPodpowiedzi;
             if (licznik > 0)
             {
-                cmbPojazd1.SelectedIndex = 0; cmbPojazd2.SelectedIndex = 0; cmbPojazd3.SelectedIndex = 0;
-                AktualizujListeTrakcji(cmbPojazd1, cmbTrakcja1);
-                AktualizujListeTrakcji(cmbPojazd2, cmbTrakcja2);
-                AktualizujListeTrakcji(cmbPojazd3, cmbTrakcja3);
+                PojazdTrakcyjny pierwszy = (PojazdTrakcyjny)tablicaTaboru.GetValue(0);
+                if (ZnajdzPojazdPoSerii(txtPojazd1.Text) == null)
+                    txtPojazd1.Text = pierwszy.Seria;
+                AktualizujListeTrakcji(txtPojazd1, cmbTrakcja1);
+                AktualizujListeTrakcji(txtPojazd2, cmbTrakcja2);
+                AktualizujListeTrakcji(txtPojazd3, cmbTrakcja3);
                 AktualizujDostepneRolePojazdow();
             }
         }
@@ -503,18 +552,15 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
         private string PobierzKodKategorii3Litery()
         {
             if (cmbKodPociagu.SelectedItem == null) return "";
-            string opis = cmbKodPociagu.SelectedItem.ToString();
-            int idxMyslnik = opis.IndexOf(" - ");
-            string kod = (idxMyslnik > 0) ? opis.Substring(0, idxMyslnik).Trim() : opis.Trim();
-            if (kod.Length > 3) kod = kod.Substring(0, 3);
-            return kod;
+            return cmbKodPociagu.SelectedItem.ToString().Trim();
         }
+
         private string FormatujPojazdyDoEksportu()
         {
-            if (tablicaTaboru.Length == 0 || cmbPojazd1.SelectedIndex < 0) return "";
-            PojazdTrakcyjny p1 = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd1.SelectedIndex);
-            PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0 && cmbPojazd2.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd2.SelectedIndex) : null;
-            PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0 && cmbPojazd3.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd3.SelectedIndex) : null;
+            PojazdTrakcyjny p1 = ZnajdzPojazdPoSerii(txtPojazd1.Text);
+            if (p1 == null) return "";
+            PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0) ? ZnajdzPojazdPoSerii(txtPojazd2.Text) : null;
+            PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0) ? ZnajdzPojazdPoSerii(txtPojazd3.Text) : null;
             string[] serie = new string[3];
             int ile = 0;
             if (p1 != null && !string.IsNullOrWhiteSpace(p1.Seria)) { serie[ile] = p1.Seria.Trim(); ile++; }
@@ -542,25 +588,15 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             string nrPocM = txtNrPociaguM != null ? txtNrPociaguM.Text.Trim() : "";
             string nazwa = txtNazwaPociagu != null ? txtNazwaPociagu.Text.Trim() : "";
             string vmaxTekst = txtVMaxPociagu != null ? txtVMaxPociagu.Text.Trim() : "";
-            if (string.IsNullOrEmpty(vmaxTekst) && tablicaTaboru.Length > 0 && cmbPojazd1.SelectedIndex >= 0)
-            {
-                PojazdTrakcyjny p1 = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd1.SelectedIndex);
-                PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0 && cmbPojazd2.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd2.SelectedIndex) : null;
-                PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0 && cmbPojazd3.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd3.SelectedIndex) : null;
-                double vMaxPociagu = p1.VmaxKmh;
-                if (p2 != null && p2.VmaxKmh < vMaxPociagu) vMaxPociagu = p2.VmaxKmh;
-                if (p3 != null && p3.VmaxKmh < vMaxPociagu) vMaxPociagu = p3.VmaxKmh;
-                vmaxTekst = Math.Round(vMaxPociagu, 0).ToString("0");
-            }
             string pojazdyTekst = FormatujPojazdyDoEksportu();
             string bruttoTekst = txtMasaBrutto.Text.Trim();
             string dlugoscTekst = txtDlugoscWagonow.Text.Trim();
             StringBuilder sb = new StringBuilder();
             sb.Append(rodz);
-            if (!string.IsNullOrEmpty(nrPoc)) sb.Append("").Append(nrPoc);
-            if (!string.IsNullOrEmpty(nrPocM)) sb.Append("").Append(nrPocM);
-            if (!string.IsNullOrEmpty(nazwa)) sb.Append("").Append(nazwa);
-            if (!string.IsNullOrEmpty(pojazdyTekst)) sb.Append("").Append(pojazdyTekst);
+            if (!string.IsNullOrEmpty(nrPoc)) sb.Append("_").Append(nrPoc);
+            if (!string.IsNullOrEmpty(nrPocM)) sb.Append("_").Append(nrPocM);
+            if (!string.IsNullOrEmpty(nazwa)) sb.Append("_").Append(nazwa);
+            if (!string.IsNullOrEmpty(pojazdyTekst)) sb.Append("_").Append(pojazdyTekst);
             sb.Append("-").Append(bruttoTekst).Append("t_").Append(dlugoscTekst).Append("m");
             if (!string.IsNullOrEmpty(vmaxTekst)) sb.Append("_").Append(vmaxTekst).Append("km/h");
             return sb.ToString();
@@ -576,7 +612,8 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             if (nazwaBazowa.EndsWith(".txt", StringComparison.OrdinalIgnoreCase)) nazwaBazowa = nazwaBazowa.Substring(0, nazwaBazowa.Length - 4);
             string naglowekPociagu = ZbudujNaglowekPociaguDoPliku();
             string domyslnaNazwaPliku = OczyscNazwePliku($"Czas jazdy na trasie {nazwaBazowa}_{naglowekPociagu}.txt");
-            using (SaveFileDialog sfd = new SaveFileDialog { Filter = "Pliki tekstowe (*.txt)|*.txt", FileName = domyslnaNazwaPliku, InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) })
+            using (SaveFileDialog sfd = new SaveFileDialog { Filter = FiltrTxt, FileName = domyslnaNazwaPliku, InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop) })
+
             {
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
@@ -594,7 +631,21 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
                 }
             }
         }
-        private double MasaAktywnaPojazdu(PojazdTrakcyjny p, KategoriaPociagu kat) => p == null ? 0.0 : (p.Typ == "ZT" ? (kat.TypOporow == "ZT_LUZ" ? p.MasaProznyT : p.MasaLadownyT) : p.MasaLadownyT);
+        private double MasaAktywnaPojazdu(PojazdTrakcyjny p, KategoriaPociagu kat)
+        {
+            if (p == null) return 0.0;
+            if (p.Typ == "ZT" && kat != null)
+            {
+                string s = kat.Opis.Trim().ToUpper();
+                if (s == "SDJ" || s == "SPJ" || s == "SJ" || s == "LJ" ||
+                    s == "SDM" || s == "SPM" || s == "SM" || s == "LM")
+                {
+                    return p.MasaProznyT;
+                }
+            }
+            return p.MasaLadownyT;
+        }
+
         private double PobierzAktywnaMocKw(PojazdTrakcyjny p, string wybranaTrakcja)
         {
             if (p == null) return 0.0;
@@ -616,11 +667,37 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
         }
         private void BtnOblicz_Click(object sender, EventArgs e)
         {
-            if (tablicaTaboru.Length == 0 || cmbPojazd1.SelectedIndex < 0) return;
+            if (tablicaTaboru.Length == 0) return;
+            PojazdTrakcyjny p1 = ZnajdzPojazdPoSerii(txtPojazd1.Text);
+            if (p1 == null)
+            {
+                PokazDuzyKomunikat($"Nieznana seria pojazdu I: „{txtPojazd1.Text}”. Wpisz poprawną serię z bazy tabor.txt!", "Błąd taboru", true);
+                txtPojazd1.Focus();
+                return;
+            }
+            PojazdTrakcyjny p2 = null;
+            if (cmbRola2.SelectedIndex > 0)
+            {
+                p2 = ZnajdzPojazdPoSerii(txtPojazd2.Text);
+                if (p2 == null)
+                {
+                    PokazDuzyKomunikat($"Nieznana seria pojazdu II: „{txtPojazd2.Text}”. Wpisz poprawną serię lub ustaw rolę na Brak!", "Błąd taboru", true);
+                    txtPojazd2.Focus();
+                    return;
+                }
+            }
+            PojazdTrakcyjny p3 = null;
+            if (cmbRola3.SelectedIndex > 0)
+            {
+                p3 = ZnajdzPojazdPoSerii(txtPojazd3.Text);
+                if (p3 == null)
+                {
+                    PokazDuzyKomunikat($"Nieznana seria pojazdu III: „{txtPojazd3.Text}”. Wpisz poprawną serię lub ustaw rolę na Brak!", "Błąd taboru", true);
+                    txtPojazd3.Focus();
+                    return;
+                }
+            }
             dgvWyniki.Rows.Clear();
-            PojazdTrakcyjny p1 = (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd1.SelectedIndex);
-            PojazdTrakcyjny p2 = (cmbRola2.SelectedIndex > 0 && cmbPojazd2.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd2.SelectedIndex) : null;
-            PojazdTrakcyjny p3 = (cmbRola3.SelectedIndex > 0 && cmbPojazd3.SelectedIndex >= 0) ? (PojazdTrakcyjny)tablicaTaboru.GetValue(cmbPojazd3.SelectedIndex) : null;
             string trakcja1 = cmbTrakcja1.SelectedItem != null ? cmbTrakcja1.SelectedItem.ToString() : "Spalinowa";
             string trakcja2 = cmbTrakcja2.SelectedItem != null ? cmbTrakcja2.SelectedItem.ToString() : "Spalinowa";
             string trakcja3 = cmbTrakcja3.SelectedItem != null ? cmbTrakcja3.SelectedItem.ToString() : "Spalinowa";
@@ -629,13 +706,13 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             KategoriaPociagu kat = (KategoriaPociagu)tablicaKategorii.GetValue(cmbKodPociagu.SelectedIndex);
             double dlugoscWagonowM = Math.Max(0.0, ParsujDouble(txtDlugoscWagonow.Text, 0));
             double calkowitaDlugoscM = dlugoscWagonowM + p1.DlugoscM + (p2 != null ? p2.DlugoscM : 0.0) + (p3 != null ? p3.DlugoscM : 0.0);
-            double masaWagonowT = (kat.TypOporow == "ZT" || kat.TypOporow == "LUZ" || kat.TypOporow == "ZT_LUZ") ? 0.0 : Math.Max(0.0, ParsujDouble(txtMasaBrutto.Text, 0));
+            double masaWagonowT = Math.Max(0.0, ParsujDouble(txtMasaBrutto.Text, 0));
             double masaPojazdowT = (MasaAktywnaPojazdu(p1, kat) + p1.TenderT) + (p2 != null ? MasaAktywnaPojazdu(p2, kat) + p2.TenderT : 0.0) + (p3 != null ? MasaAktywnaPojazdu(p3, kat) + p3.TenderT : 0.0);
             double masaCalkowitaT = masaWagonowT + masaPojazdowT;
             double masaCalkowitaKg = masaCalkowitaT * 1000.0;
             bool wagonyTowarowe = (cmbTypWagonow.SelectedItem != null && cmbTypWagonow.SelectedItem.ToString() == "Towarowe");
             double liczbaOsiWagonow = Math.Max(0, ParsujDouble(txtLiczbaOsi.Text, 0));
-            double naciskOsiT = (masaWagonowT > 0) ? (masaWagonowT / liczbaOsiWagonow) : 16.0;
+            double naciskOsiT = (masaWagonowT > 0 && liczbaOsiWagonow > 0) ? (masaWagonowT / liczbaOsiWagonow) : 16.0;
             double vMaxPociaguKmh = p1.VmaxKmh;
             if (p2 != null && p2.VmaxKmh < vMaxPociaguKmh) vMaxPociaguKmh = p2.VmaxKmh;
             if (p3 != null && p3.VmaxKmh < vMaxPociaguKmh) vMaxPociaguKmh = p3.VmaxKmh;
@@ -727,7 +804,6 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
                 }
             }
             // 2. OGR vs PRZ_CZOLO:
-            // PRZ_CZOLO na początku (lub końcu) ograniczenia oznacza ograniczenie tylko do czoła pociągu (bez zaciągania na długość składu).
             int krokiCalkowitejDlugosci = (int)Math.Ceiling(calkowitaDlugoscM / ds);
             double[] vLimitZUwzglSkladuMs = (double[])vLimitMs.Clone();
             for (int p = 0; p < ilePunktow - 2; p++)
@@ -885,7 +961,6 @@ lblNrPoc, txtNrPociagu, lblNrPocM, txtNrPociaguM, lblNazwaPoc, txtNazwaPociagu, 
             startGrupyIdx = p + 1; sumaCzasuS = 0.0; maxVGrupy = 0.0; byloTkm = false;
         }
     }
-    lblPodsumowanie.Text = $"Długość trasy [km]: {dystansCalkowityM / 1000.0:0.000}   |   Całkowity czas jazdy [min]: {calkowityCzasS / 60.0:0.0}";
 }
 private double ObliczSilePojazdu(PojazdTrakcyjny p, KategoriaPociagu kat, string wybranaTrakcja, double vMs, double vKmh, double wspolczynnikSily)
 {

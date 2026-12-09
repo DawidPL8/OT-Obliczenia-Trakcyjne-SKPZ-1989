@@ -14,12 +14,12 @@ namespace OTSKPZ1989_
     {
         // Zakładka 1: Obliczenia
         private ComboBox cmbPrzewoznik;
-        private ComboBox cmbPojazd1;
+        private TextBox txtPojazd1;
         private ComboBox cmbTrakcja1;
-        private ComboBox cmbPojazd2;
+        private TextBox txtPojazd2;
         private ComboBox cmbRola2;
         private ComboBox cmbTrakcja2;
-        private ComboBox cmbPojazd3;
+        private TextBox txtPojazd3;
         private ComboBox cmbRola3;
         private ComboBox cmbTrakcja3;
         private ComboBox cmbKodPociagu;
@@ -62,6 +62,10 @@ namespace OTSKPZ1989_
         private string sciezkaPrzewoznicy = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "przewoznicy.txt");
         private string sciezkaTabor = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tabor.txt");
         private string sciezkaTrasa = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "trasa.txt");
+        private string sciezkaRodzPoc = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "rodzpoc.txt");
+
+        private const string FiltrTxt = "Pliki tekstowe (*.txt)|*.txt";
+
 
         [DllImport("user32.dll")]
         private static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
@@ -126,9 +130,10 @@ namespace OTSKPZ1989_
 
         private void ZbudujInterfejs()
         {
-            Font duzaCzcionka = new Font("Segoe UI", 13.5f);
-            Font duzaCzcionkaPogrubiona = new Font("Segoe UI", 13.5f, FontStyle.Bold);
+            Font duzaCzcionka = new Font("Tahoma", 13.5f);
+            Font duzaCzcionkaPogrubiona = new Font("Tahoma", 13.5f, FontStyle.Bold);
             Color szaryWin2000 = Color.FromArgb(212, 208, 200);
+
 
             this.Text = "OTSKPZ1989+ - Obliczenia Trakcyjne i Generator Tras";
             this.FormBorderStyle = FormBorderStyle.None;
@@ -235,10 +240,73 @@ namespace OTSKPZ1989_
             tabGlowny.TabPages.Add(tabObliczenia);
             tabGlowny.TabPages.Add(tabTrasa);
             tabGlowny.TabPages.Add(tabTabor);
+            TabPage tabWzory = new TabPage("Wzory") { Font = duzaCzcionka, BackColor = szaryWin2000 };
+            tabGlowny.TabPages.Add(tabWzory);
+
+            tabGlowny.SelectedIndexChanged += (s, e) =>
+            {
+                if (tabGlowny.SelectedTab == tabWzory)
+                {
+                    string sciezkaDocx = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "wzory.docx");
+                    if (File.Exists(sciezkaDocx))
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                        {
+                            FileName = sciezkaDocx,
+                            UseShellExecute = true
+                        });
+                    }
+                    else
+                    {
+                        PokazDuzyKomunikat("Brak pliku wzory.docx w folderze aplikacji!", "Brak pliku", true);
+                    }
+                    tabGlowny.SelectedIndex = 0;
+                }
+            };
+
 
             this.Controls.Add(tabGlowny);
             this.Controls.Add(pnlTytulWin2000);
+            NadajStylWin2000WszystkimPrzyciskom(this);
         }
+        private void NadajStylWin2000WszystkimPrzyciskom(Control rodzic)
+        {
+            Color szaryWin2000 = Color.FromArgb(212, 208, 200);
+            Font czcionkaWin2000 = new Font("Tahoma", 14.5f, FontStyle.Regular);
+
+            foreach (Control ctrl in rodzic.Controls)
+            {
+                if (ctrl is Button btn && btn.Width > 50)
+                {
+                    btn.BackColor = szaryWin2000;
+                    btn.ForeColor = Color.Black;
+                    btn.Font = czcionkaWin2000;
+                    btn.FlatStyle = FlatStyle.Flat;
+                    btn.FlatAppearance.BorderSize = 0;
+                    btn.Padding = new Padding(0);
+
+                    bool czyWcisniety = false;
+                    btn.MouseDown += (s, e) => { czyWcisniety = true; btn.Invalidate(); };
+                    btn.MouseUp += (s, e) => { czyWcisniety = false; btn.Invalidate(); };
+                    btn.MouseLeave += (s, e) => { czyWcisniety = false; btn.Invalidate(); };
+
+                    btn.Paint += (s, e) =>
+                    {
+                        ControlPaint.DrawBorder3D(
+                            e.Graphics,
+                            btn.ClientRectangle,
+                            czyWcisniety ? Border3DStyle.Sunken : Border3DStyle.Raised
+                        );
+                    };
+                }
+
+                if (ctrl.HasChildren)
+                {
+                    NadajStylWin2000WszystkimPrzyciskom(ctrl);
+                }
+            }
+        }
+
         private Button UtworzPrzyciskOknaWin2000(string znak, Color kolorTla)
         {
             Button btn = new Button
@@ -349,7 +417,7 @@ namespace OTSKPZ1989_
             string domyslnaNazwa = GenerujNazwePlikuTrasy(zrodlo);
             using (SaveFileDialog sfd = new SaveFileDialog
             {
-                Filter = "Pliki tekstowe (*.txt)|*.txt",
+                                Filter = FiltrTxt,
                 DefaultExt = "txt",
                 AddExtension = true,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop),
@@ -385,7 +453,7 @@ namespace OTSKPZ1989_
         {
             using (OpenFileDialog ofd = new OpenFileDialog
             {
-                Filter = "Pliki tekstowe (*.txt)|*.txt",
+                                Filter = FiltrTxt,
                 InitialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.Desktop)
             })
             {
@@ -512,13 +580,23 @@ namespace OTSKPZ1989_
         {
             public string Opis { get; set; }
             public double OpoznienieHamowania { get; set; }
-            public string TypOporow { get; set; }
-            public KategoriaPociagu(string opis, double ah, string typOporow)
+
+            public KategoriaPociagu(string opis, double ah)
             {
                 Opis = opis;
                 OpoznienieHamowania = ah;
-                TypOporow = typOporow;
             }
         }
+
+        protected override CreateParams CreateParams
+        {
+            get
+            {
+                CreateParams cp = base.CreateParams;
+                cp.ExStyle |= 0x02000000;
+                return cp;
+            }
+        }
+
     }
 }

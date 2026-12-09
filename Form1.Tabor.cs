@@ -405,7 +405,7 @@ namespace OTSKPZ1989_
         {
             using (OpenFileDialog ofd = new OpenFileDialog
             {
-                Filter = "Pliki tekstowe (*.txt)|*.txt",
+                                Filter = FiltrTxt,
                 InitialDirectory = AppDomain.CurrentDomain.BaseDirectory,
                 Title = "Wybierz plik z taborem do dopisania"
             })
@@ -459,7 +459,7 @@ namespace OTSKPZ1989_
         {
             using (SaveFileDialog sfd = new SaveFileDialog
             {
-                Filter = "Pliki tekstowe (*.txt)|*.txt",
+                                Filter = FiltrTxt,
                 DefaultExt = "txt",
                 AddExtension = true,
                 FileName = "tabor.txt",

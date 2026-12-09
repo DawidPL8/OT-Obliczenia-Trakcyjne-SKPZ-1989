@@ -1,109 +1,129 @@
-================================================================================
-  INSTRUKCJA EDYCJI BAZY TABORU (tabor.txt) I WAGONOW W OTSKPZ1989+ (v3.0)
-  (Obliczenia Trakcyjne i Generator Tras PKP / SKPZ do 1989 r.)
-================================================================================
+INSTRUKCJA_TABORU
+1. ZARZADZANIE BAZA TABORU I WYBOR POJAZDOW W PROGRAMIE
 
-1. WBUDOWANY EDYTOR TABORU I WAGONOW (ZAKLADKA "Tabor")
---------------------------------------------------------------------------------
-W wersji OTSKPZ1989+ mozesz dodawac, edytowac i usuwac pojazdy trakcyjne oraz
-wagony bezposrednio w oknie programu (zakladka "Tabor" oraz przycisk "Wagon"):
+W aktualnej wersji programu edycja bazy taboru odbywa sie bezposrednio
+w pliku tekstowym tabor.txt (umieszczonym w glownym folderze aplikacji) [0.1.2].
 
-- Wypelnij pola pojazdu na gorze zakladki "Tabor" i kliknij "+ Dodaj do listy".
-- Aby usunac pojazd z tabeli, zaznacz wiersz i kliknij "Usun zaznaczony".
-- Kliknij "Eksportuj", aby zapisac zaktualizowana baze do pliku tabor.txt,
-  lub "Importuj", aby wczytac gotowy plik z dysku.
-- Po zapisaniu zmian w pliku tabor.txt lub przewoznicy.txt w zakladce
-  "Obliczenia" kliknij przycisk "Odswiez tabor/przewoznicy (.txt)".
+- Edycja bazy: Otworz plik tabor.txt w dowolnym edytorze tekstu (np. Notatnik),
+  dopisz lub zmodyfikuj pojazdy zgodnie z ponizsza instrukcja i zapisz plik
+  (kodowanie UTF-8) [0.1.1, 0.1.2].
+- Odswiezanie w programie: Po zapisaniu zmian w pliku tabor.txt lub
+  przewoznicy.txt kliknij w zakladce "Obliczenia" przycisk:
+  "Odswiez tabor/przewoznicy (.txt)" [0.1.1, 0.1.2].
+- Wpisywanie pojazdow w formularzu: Pola "Pojazd I (Czolo)", "Pojazd II" oraz
+  "Pojazd III" posiadaja funkcje autouzupelniania (podpowiadania serii
+  z bazy w trakcie pisania) [0.1.2].
+- Sygnalizacja kolorami w polach pojazdow:
+  * Biale tlo   - seria zostala rozpoznana w bazie tabor.txt [0.1.2].
+  * Rozowe tlo  - bledna lub nieznana seria (program zablokuje obliczenia) [0.1.2].
+  * Morskie tlo - pole nieaktywne (dla Pojazdu II i III przy roli "Brak") [0.1.2].
+- Wybor trakcji: Po wpisaniu serii pojazdu lista rozwijana "Trakcja"
+  automatycznie wyswietla dostepne rodzaje napedu dla danego pojazdu
+  (Parowa, Spalinowa, 3 kV DC, 25 kV AC) na podstawie wpisanych mocy [0.1.2].
 
 
 2. STRUKTURA PLIKU tabor.txt (FORMAT 18-KOLUMNOWY)
---------------------------------------------------------------------------------
+
 Plik tabor.txt to plik tekstowy (kodowanie UTF-8), w ktorym kazdy wiersz
-opisuje jeden pojazd trakcyjny (lokomotywe lub zespol trakcyjny).
-Wiersze zaczynajace sie od znaku # sa komentarzami i program je pomija.
+opisuje jeden pojazd trakcyjny (lokomotywe lub zespol trakcyjny) [0.1.1, 0.1.2].
+Wiersze zaczynajace sie od znaku # sa komentarzami i program je pomija [0.1.1, 0.1.2].
 
-Poszczegolne kolumny oddziela sie srednikiem (;).
+Poszczegolne kolumny oddziela sie srednikiem (;) [0.1.1, 0.1.2].
 Kazdy wiersz zawiera 15 kolumn obowiazkowych (minimum 14 srednikow) oraz
-3 kolumny opcjonalne na koncu (PsiA, Rodzina_TW, Uwagi):
+3 kolumny opcjonalne na koncu (PsiA, RodzinaTW, Uwagi) [0.1.1, 0.1.2]:
 
-Seria;Typ;Opory;STA;P_Parowa;P_Spalinowa;P_3kV;P_25kV;Masa_Prozny_t;Masa_Ladowny_t;Tender_t;Dlugosc_m;L_osi;N_napednych;Vmax_kmh;PsiA;Rodzina_TW;Uwagi
+Seria;Typ;Opory;STA;P_P;P_S;P_3kVDC;P_25kVAC;Mp;Ml;Tender;Dl.;Losi;nN;Vmax;PsiA;RodzinaTW;Uwagi
 
 
 3. SZCZEGOLOWY OPIS WSZYSTKICH 18 KOLUMN
---------------------------------------------------------------------------------
-1) Seria          - Oznaczenie serii pojazdu wyswietlane na liscie w programie
-                    (np. ST44, EU07, Ty2, EN57, SA133, 06-32SLC).
-2) Typ            - Rodzaj pojazdu (wpisujemy dokladnie jedno ze slow):
-                    LOK = lokomotywa (ciagnie wagony lub jedzie luzem),
-                    ZT  = zespol trakcyjny lub wagon motorowy (EZT / SZT).
-3) Opory          - Profil oporow ruchu pojazdu:
-                    Dla LOK: E (elektryczna), S (spalinowa), P (parowa).
-                    Dla ZT : Klasyczne (starsze EZT/SZT, np. EN57, EW58),
-                             Nowoczesne (wspolczesne EZT/SZT, np. SA133, Impuls),
-                             HS (duzych predkosci, np. ED250 Pendolino),
-                             HS+ (ultranowoczesne niskooporowe).
-4) STA            - Zabezpieczenie / charakterystyka przyczepnosci:
-                    N = klasyczny pojazd bez mikroprocesorowego poslizgu,
-                    T = nowoczesny pojazd z zaawansowana kontrola przyczepnosci,
-                    P = parowoz (uzywa klasycznej charakterystyki przyczepnosci
-                        parowozu zaleznej od predkosci).
-5) P_Parowa       - Moc ciagla/znamionowa na haku/obwodzie w [kW] dla trakcji
-                    parowej (jesli pojazd nie jest parowozem, zostawiamy puste).
-6) P_Spalinowa    - Moc ciagla w [kW] dla trakcji spalinowej (puste, jesli brak).
-7) P_3kV          - Moc ciagla w [kW] dla sieci 3 kV DC (puste, jesli brak).
-8) P_25kV         - Moc ciagla w [kW] dla sieci 25 kV AC (puste, jesli brak).
-                    UWAGA: Dla pojazdow dwusystemowych lub hybrydowych
-                    wpisujemy moce w obu odpowiednich kolumnach!
-9) Masa_Prozny_t  - Masa sluzbowa pojazdu proznego w tonach [t].
-                    Dla LOK jest to masa sluzbowa lokomotywy (bez tendra).
-                    Dla ZT program uzywa tej masy przy pociagach sluzbowych
-                    proznych (np. RJ, CJ, NJ, SDJ, SPJ, SJ, LJ, RM, CM, LM).
-10) Masa_Ladowny_t- Masa pojazdu z kompletem pasazerow w tonach [t].
-                    Dla LOK wpisujemy te sama wartosc co w Masa_Prozny_t.
-                    Dla ZT program uzywa tej masy dla pociagow pasazerskich
-                    (EJ, PJ, DJ, MJ, EM, PM, DM, MM, OM, TOM) oraz pracowniczych
-                    (WJ, WM).
-11) Tender_t      - Masa sluzbowa tendra w tonach [t] (dotyczy tylko parowozow
-                    z tendrem, np. Ty2 = 60. Dla tendrzakow, LOK i ZT wpisujemy 0).
-12) Dlugosc_m     - Dlugosc calkowita pojazdu ze zderzakami w metrach [m].
-13) L_osi         - Calkowita liczba wszystkich osi w pojezdzie (np. 4, 6, 12).
-14) N_napednych   - Liczba osi napednych w pojezdzie (np. 4 dla EU07, 4 dla EN57,
-                    5 dla parowozu Ty2 o ukladzie osi 1'E).
-15) Vmax_kmh      - Maksymalna predkosc konstrukcyjna pojazdu w [km/h].
-16) PsiA          - Opcjonalny wlasny wspolczynnik przyczepnosci przy rozruchu
-                    (np. 0.48 dla nowoczesnych lokomotyw jak Gama/Vectron).
-                    Zostawienie pustego pola wlacza standardowy wzor PKP (0.33).
-17) Rodzina_TW    - Opcjonalny kod rodziny sprzegu i sterowania wielokrotnego
-                    (np. PESA_SA, PAFAWAG_OPOR).
-18) Uwagi         - Opcjonalny opis dodatkowy pojazdu widoczny w tabeli
-                    (np. Podbijarka Duomatic, E140 ET13, OKm11).
+
+1) Seria      - Oznaczenie serii pojazdu wpisywane w polach pojazdow w programie
+                (np. ST44, EU07, Ty2, EN57, SA133, 06-32SLC). Wielkosc liter
+                przy wyszukiwaniu nie ma znaczenia [0.1.1, 0.1.2].
+2) Typ        - Rodzaj pojazdu (wpisujemy dokladnie jedno ze slow):
+                LOK = lokomotywa (ciagnie wagony lub jedzie luzem),
+                ZT  = zespol trakcyjny lub wagon motorowy (EZT / SZT) [0.1.1, 0.1.2].
+3) Opory      - Profil oporow ruchu pojazdu:
+                Dla LOK: E (elektryczna), S (spalinowa), P (parowa) [0.1.1, 0.1.2].
+                Dla ZT : Klasyczne (starsze EZT/SZT, np. EN57, EW58),
+                         Nowoczesne (wspolczesne EZT/SZT, np. SA133, Impuls),
+                         HS (duzych predkosci, np. ED250 Pendolino),
+                         HS+ (ultranowoczesne niskooporowe) [0.1.1, 0.1.2].
+4) STA        - Zabezpieczenie / charakterystyka przyczepnosci:
+                N = klasyczny pojazd bez mikroprocesorowego poslizgu,
+                T = nowoczesny pojazd z zaawansowana kontrola przyczepnosci
+                    (wymaga rowniez wpisania wartosci w kolumnie 16 - PsiA!),
+                P = parowoz (uzywa klasycznej charakterystyki przyczepnosci
+                    parowozu zaleznej od predkosci) [0.1.1, 0.1.2].
+5) P_P        - Moc ciagla/znamionowa w [kW] dla trakcji parowej (jesli pojazd
+                nie jest parowozem, zostawiamy puste) [0.1.1, 0.1.2].
+6) P_S        - Moc ciagla w [kW] dla trakcji spalinowej (puste, jesli brak) [0.1.1, 0.1.2].
+7) P_3kVDC    - Moc ciagla w [kW] dla sieci 3 kV DC (puste, jesli brak) [0.1.1, 0.1.2].
+8) P_25kVAC   - Moc ciagla w [kW] dla sieci 25 kV AC (puste, jesli brak) [0.1.1, 0.1.2].
+                UWAGA: Dla pojazdow dwusystemowych lub hybrydowych wpisujemy
+                moce w obu odpowiednich kolumnach (umozliwi to wybor trakcji
+                z listy w programie) [0.1.1, 0.1.2].
+9) Mp         - Masa sluzbowa pojazdu proznego w tonach [t] [0.1.1, 0.1.2].
+                Dla LOK jest to masa sluzbowa lokomotywy (bez tendra) [0.1.1, 0.1.2].
+                Dla ZT program uzywa tej masy wylacznie przy pociagach
+                sluzbowych/luzem oznaczonych kodami rodzaju pociagu:
+                SDJ, SPJ, SJ, LJ, SDM, SPM, SM, LM [0.1.2].
+10) Ml        - Masa pojazdu z kompletem pasazerow w tonach [t] [0.1.1, 0.1.2].
+                Dla LOK wpisujemy te sama wartosc co w kolumnie Mp [0.1.1, 0.1.2].
+                Dla ZT program uzywa tej masy dla wszystkich pozostalych
+                kategorii pociagow (pasazerskich, ekspresowych itd.) [0.1.2].
+11) Tender    - Masa sluzbowa tendra w tonach [t] (dotyczy tylko parowozow
+                z tendrem, np. Ty2 = 60. Dla tendrzakow, LOK i ZT wpisujemy 0) [0.1.1, 0.1.2].
+12) Dl.       - Dlugosc calkowita pojazdu ze zderzakami w metrach [m] [0.1.1, 0.1.2].
+13) Losi      - Calkowita liczba wszystkich osi w pojezdzie (np. 4, 6, 12) [0.1.1, 0.1.2].
+14) nN        - Liczba osi napednych w pojezdzie (np. 4 dla EU07, 4 dla EN57,
+                5 dla parowozu Ty2 o ukladzie osi 1'E) [0.1.1, 0.1.2].
+15) Vmax      - Maksymalna predkosc konstrukcyjna pojazdu w [km/h] [0.1.1, 0.1.2].
+16) PsiA      - Opcjonalny wlasny wspolczynnik przyczepnosci przy rozruchu
+                (np. 0.48 dla nowoczesnych lokomotyw jak Gama/Vectron).
+                UWAGA: Aby program uzyl tej wartosci, w kolumnie 4 (STA) musi
+                byc wpisana litera T. W innym przypadku lub gdy pole jest puste,
+                program uzywa standardowego wzoru PKP (0.33) [0.1.1, 0.1.2].
+17) RodzinaTW - Opcjonalny kod rodziny sprzegu i sterowania wielokrotnego
+                (np. PESA_SA, PAFAWAG_OPOR) [0.1.1, 0.1.2].
+18) Uwagi     - Opcjonalny opis dodatkowy pojazdu w pliku tekstowym
+                (np. Podbijarka Duomatic, E140 ET13, OKm11) [0.1.1, 0.1.2].
 
 
-4. JAK DZIALA KOLUMNA 17 (Rodzina_TW) I LACZENIE POJAZDOW?
---------------------------------------------------------------------------------
-- Identyczna seria (np. ST44 + ST44 albo EN57 + EN57) zawsze moze polaczyc sie
-  w "Trakcje wielokrotna" (100% sily pociagowej), nawet jesli kolumna 17 jest
-  pusta.
-- Wbudowane automatyczne rodziny ZT w programie:
-  * EN57, EN71, ED72, EW58, EW60 (lacza sie automatycznie w trakcje wielokrotna),
-  * 810, 830, 842 (lacza sie automatycznie w trakcje wielokrotna).
-- Dla innych serii (np. SA133, SA136, SA138) wpisz ten sam kod w kolumnie
-  Rodzina_TW (np. PESA_SA).
-- Parowozy (Typ = LOK, Opory = P) pracuja wylacznie jako Doprzeg lub Popychacz
-  (90% sily pociagowej).
-- Zespoly trakcyjne (Typ = ZT) lacza sie wylacznie w Trakcje wielokrotna
-  (100% sily), z wyjatkiem podsylow/przeciagania przez lokomotywe (Doprzeg).
+4. ZASADY LACZENIA POJAZDOW (POJAZD I, II, III) I KOLUMNA RodzinaTW
+
+Program automatycznie filtruje dostepne role dla Pojazdu II oraz Pojazdu III
+("Trakcja wielokrotna", "Doprzeg", "Popychacz") na podstawie wybranych serii [0.1.2]:
+
+- Trakcja wielokrotna (100% sily pociagowej obu/trzech pojazdow):
+  * Dostepna zawsze dla identycznych serii (np. ST44 + ST44, EN57 + EN57),
+    nawet gdy kolumna RodzinaTW jest pusta [0.1.1, 0.1.2].
+  * Wbudowane automatyczne rodziny ZT w programie:
+    - EN57, EN71, ED72, EW58, EW60 (lacza sie automatycznie),
+    - 810, 830, 842 (lacza sie automatycznie) [0.1.1, 0.1.2].
+  * Dla innych serii (np. SA133 + SA136) wpisz ten sam kod w kolumnie 17
+    (RodzinaTW), np. PESA_SA (wielkosc liter nie ma znaczenia) [0.1.1, 0.1.2].
+- Doprzeg oraz Popychacz (90% sily pociagowej pojazdu pomocniczego):
+  * Parowozy (Typ = LOK, Opory = P lub STA = P) nie obsluguja trakcji
+    wielokrotnej - moga pracowac wylacznie jako Doprzeg lub Popychacz [0.1.1, 0.1.2].
+  * Zespoly trakcyjne (Typ = ZT) lacza sie wylacznie w Trakcje wielokrotna.
+    Wyjatkiem jest sytuacja, gdy Pojazd I to lokomotywa (LOK), a Pojazd II
+    to zespol trakcyjny (ZT) - wtedy dostepna jest rola "Doprzeg" (np. podsyl
+    lub przeciaganie EZT przez lokomotywe) [0.1.1, 0.1.2].
+- Ograniczenie predkosci (Vmax): Predkosc maksymalna calego pociagu jest
+  automatycznie ograniczana do najnizszej wartosci Vmax sposrod wszystkich
+  aktywnych pojazdow trakcyjnych w skladzie [0.1.2].
 
 
 5. PRZYKLADY POPRAWNYCH WPISOW W PLIKU tabor.txt
---------------------------------------------------------------------------------
+
 # 1. Klasyczna lokomotywa spalinowa (6 osi, wszystkie napedne):
 ST44;LOK;S;N;;1472;;;116.5;116.5;0;18;6;6;100;;;
 
 # 2. Lokomotywa elektryczna 3 kV DC:
 EU07;LOK;E;N;;;2000;;83.0;83.0;0;16;4;4;125;;;
 
-# 3. Lokomotywa hybrydowa (spalinowa 400 kW + elektryczna 5600 kW, PsiA = 0.48):
+# 3. Lokomotywa hybrydowa (spalinowa 400 kW + elektryczna 5600 kW, STA=T, PsiA=0.48):
 111Ed Gama;LOK;E;T;;400;5600;;84.0;84.0;0;20;4;4;160;0.48;;
 
 # 4. Parowoz towarowy z tendrem 60 t (uklad osi 1'E -> 6 osi razem, 5 napednych):
@@ -118,20 +138,23 @@ SA136;ZT;Nowoczesne;N;;1120;;;108.0;132.0;0;58;10;4;120;;PESA_SA;
 
 
 6. NAJCZESTSZE BLEDY PRZY DOPISYWANIU NOWEGO TABORU
---------------------------------------------------------------------------------
+
 - Zbyt mala liczba srednikow w wierszu (wymagane minimum 14 srednikow = 15 kolumn,
-  pelny format 18-kolumnowy zawiera 17 srednikow).
-- Pomylenie kolejnosci mas: Masa_Prozny_t musi byc mniejsza lub rowna
-  Masa_Ladowny_t.
+  pelny format 18-kolumnowy zawiera 17 srednikow) [0.1.1, 0.1.2].
+- Wpisanie wartosci PsiA w kolumnie 16 bez ustawienia litery T w kolumnie 4 (STA) -
+  program zignoruje wtedy PsiA i policzy przyczepnosc ze wzoru klasycznego [0.1.2].
+- Pomylenie kolejnosci mas: Mp (prozny) musi byc mniejsza lub rowna Ml (ladowny) [0.1.1].
 - Wpisanie dla ZT liczby osi napednych rownej liczbie wszystkich osi (np. w EN57
-  tylko srodkowy czlon ma silniki, wiec wpisujemy L_osi = 12, N_napednych = 4).
+  tylko srodkowy czlon ma silniki, wiec wpisujemy Losi = 12, nN = 4) [0.1.1, 0.1.2].
 - Brak klikniecia przycisku "Odswiez tabor/przewoznicy (.txt)" po zapisaniu
-  zmian w otwartym programie.
-================================================================================
+  zmian w otwartym programie [0.1.1, 0.1.2].
+
 
 Zrodla danych taborowych / Rolling Stock Data Sources:
 PL: Regulamin sieci PKP PLK S.A. - Zalacznik nr 13 (Wykaz zarejestrowanych pojazdow trakcyjnych w aplikacji ISZTP i SKRJ - Obliczenia trakcyjne):
-https://www.plk-sa.pl/klienci-i-kontrahenci/warunki-udostepniania-infrastrastruktury-i-regulaminy/regulamin-sieci/
+plk-sa.pl
+https://www.plk-sa.pl/udostepnianie-infrastruktury-kolejowej/zasady-udostepniania-infrastruktury-kolejowej/regulamin-sieci/regulamin-sieci-2025/2026/
 
 EN: PKP PLK S.A. Network Statement - Annex 13 (List of registered traction units in the ISZTP and SKRJ application - Traction Assessment):
-https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/
+plk-sa.pl
+https://en.plk-sa.pl/for-customers-and-partners/the-rules-for-allocating-train-paths/network-statement-2025/2026/

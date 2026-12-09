@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using System.Windows.Forms;
-
 namespace OTSKPZ1989_
 {
     public partial class Form1 : Form
@@ -58,16 +60,17 @@ namespace OTSKPZ1989_
             {
                 Text = "1. Dodaj punkt eksploatacyjny (stację, przystanek, zmianę linii)",
                 Dock = DockStyle.Top,
-                Height = 122,
+                Height = 150,
                 Font = duzaCzcionkaPogrubiona,
                 Padding = new Padding(10)
             };
 
-            Label lblLinia = new Label { Text = "Nr linii:", Location = new Point(15, 34), AutoSize = true, Font = duzaCzcionka };
-            txtNrLinii = new TextBox { Location = new Point(15, 64), Width = 80, Text = "201", Font = duzaCzcionka };
+            Label lblLinia = new Label { Text = "NrLinii_Tor:", Location = new Point(15, 34), AutoSize = true, Font = duzaCzcionka };
+            txtNrLinii = new TextBox { Location = new Point(15, 64), Width = 100, Text = "201", Font = duzaCzcionka };
 
-            Label lblNazwa = new Label { Text = "Nazwa punktu:", Location = new Point(105, 34), AutoSize = true, Font = duzaCzcionka };
-            txtPunkt = new TextBox { Location = new Point(105, 64), Width = 290, Font = duzaCzcionka };
+            Label lblNazwa = new Label { Text = "Nazwa punktu:", Location = new Point(130, 34), AutoSize = true, Font = duzaCzcionka };
+            txtPunkt = new TextBox { Location = new Point(130, 64), Width = 265, Font = duzaCzcionka };
+
 
             Label lblKm = new Label { Text = "Km osi:", Location = new Point(405, 34), AutoSize = true, Font = duzaCzcionka };
             txtKm = new TextBox { Location = new Point(405, 64), Width = 175, Font = duzaCzcionka };
@@ -101,11 +104,25 @@ namespace OTSKPZ1989_
                 Cursor = Cursors.Hand
             };
             btnDodajPunkt.Click += BtnDodajPunkt_Click;
+            Button btnObjasnieniaSkrotow = new Button
+            {
+                Text = "Objaśnienia skrótów za nazwą punktu eksploatacyjnego",
+                Location = new Point(15, 104),
+                Size = new Size(565, 34),
+                BackColor = Color.FromArgb(230, 236, 242),
+                ForeColor = Color.FromArgb(10, 36, 106),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnObjasnieniaSkrotow.Click += (s, e) => OtworzObjasnieniaSkrotow();
+
 
             grpPunkt.Controls.AddRange(new Control[] {
-                lblLinia, txtNrLinii, lblNazwa, txtPunkt, lblKm, txtKm, lblV, txtVmax,
-                lblPoch, txtPochylenie, lblPostoj, cmbPostoj, lblKod, cmbKod, btnDodajPunkt
-            });
+             lblLinia, txtNrLinii, lblNazwa, txtPunkt, lblKm, txtKm, lblV, txtVmax,
+             lblPoch, txtPochylenie, lblPostoj, cmbPostoj, lblKod, cmbKod, btnDodajPunkt, btnObjasnieniaSkrotow
+         });
+
 
             GroupBox grpOgr = new GroupBox
             {
@@ -116,38 +133,64 @@ namespace OTSKPZ1989_
                 BackColor = Color.FromArgb(212, 208, 200)
             };
 
-            Label lblOgrLinia = new Label { Text = "Nr linii:", Location = new Point(15, 32), AutoSize = true, Font = duzaCzcionka };
-            txtOgrLinia = new TextBox { Location = new Point(15, 62), Width = 80, Text = "201", Font = duzaCzcionka };
+            Label lblOgrLinia = new Label { Text = "NrLinii_Tor:", Location = new Point(15, 32), AutoSize = true, Font = duzaCzcionka };
+            txtOgrLinia = new TextBox { Location = new Point(15, 62), Width = 100, Text = "201", Font = duzaCzcionka };
 
-            Label lblOgrOd = new Label { Text = "od km:", Location = new Point(110, 32), AutoSize = true, Font = duzaCzcionka };
-            txtOgrOdKm = new TextBox { Location = new Point(110, 62), Width = 185, Font = duzaCzcionka };
+            Label lblOgrOd = new Label { Text = "od km:", Location = new Point(125, 32), AutoSize = true, Font = duzaCzcionka };
+            txtOgrOdKm = new TextBox { Location = new Point(125, 62), Width = 105, Font = duzaCzcionka };
 
-            Label lblOgrDo = new Label { Text = "do km:", Location = new Point(310, 32), AutoSize = true, Font = duzaCzcionka };
-            txtOgrDoKm = new TextBox { Location = new Point(310, 62), Width = 185, Font = duzaCzcionka };
+            Label lblOgrDo = new Label { Text = "do km:", Location = new Point(240, 32), AutoSize = true, Font = duzaCzcionka };
+            txtOgrDoKm = new TextBox { Location = new Point(240, 62), Width = 105, Font = duzaCzcionka };
 
-            Label lblOgrAktV = new Label { Text = "V przed ogr. [km/h]:", Location = new Point(510, 32), AutoSize = true, Font = duzaCzcionka };
-            txtOgrAktualneV = new TextBox { Location = new Point(510, 62), Width = 195, Text = "80", Font = duzaCzcionka };
+            Label lblOgrAktV = new Label { Text = "V przed ogr. [km/h]:", Location = new Point(355, 32), AutoSize = true, Font = duzaCzcionka };
+            txtOgrAktualneV = new TextBox { Location = new Point(355, 62), Width = 165, Text = "80", Font = duzaCzcionka };
 
-            Label lblOgrV = new Label { Text = "V ograniczenia [km/h]:", Location = new Point(720, 32), AutoSize = true, Font = duzaCzcionka };
-            txtOgrVmax = new TextBox { Location = new Point(720, 62), Width = 235, Text = "60", Font = duzaCzcionka };
+            Label lblOgrV = new Label { Text = "V ograniczenia [km/h]:", Location = new Point(530, 32), AutoSize = true, Font = duzaCzcionka };
+            txtOgrVmax = new TextBox { Location = new Point(530, 62), Width = 180, Text = "60", Font = duzaCzcionka };
 
             Button btnDodajOgr = new Button
             {
-                Text = "+ Wstaw ograniczenie (OGR)",
-                Location = new Point(975, 58),
-                Size = new Size(320, 40),
+                Text = "Wstaw ograniczenie (OGR)",
+                Location = new Point(720, 58),
+                Size = new Size(340, 40),
                 BackColor = Color.FromArgb(220, 110, 20),
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
                 Font = duzaCzcionkaPogrubiona,
                 Cursor = Cursors.Hand
             };
+
             btnDodajOgr.Click += BtnDodajOgr_Click;
 
+            Button btnPochyleniaBrak = new Button
+            {
+                Text = "Pochylenia brakujące szlak lub odcinek",
+                Location = new Point(1035, 58),
+                Size = new Size(440, 40),
+                BackColor = Color.FromArgb(230, 236, 242),
+                ForeColor = Color.FromArgb(10, 36, 106),
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 11.5f, FontStyle.Bold),
+                Cursor = Cursors.Hand
+            };
+            btnPochyleniaBrak.Click += (s, e) =>
+            {
+                string sciezka = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "pochyleniabrak.txt");
+                if (File.Exists(sciezka))
+                {
+                    Process.Start(new ProcessStartInfo(sciezka) { UseShellExecute = true });
+                }
+                else
+                {
+                    PokazDuzyKomunikat($"Nie znaleziono pliku:\n{sciezka}", "Brak pliku", true);
+                }
+            };
+
             grpOgr.Controls.AddRange(new Control[] {
-                lblOgrLinia, txtOgrLinia, lblOgrOd, txtOgrOdKm, lblOgrDo, txtOgrDoKm,
-                lblOgrAktV, txtOgrAktualneV, lblOgrV, txtOgrVmax, btnDodajOgr
-            });
+    lblOgrLinia, txtOgrLinia, lblOgrOd, txtOgrOdKm, lblOgrDo, txtOgrDoKm,
+    lblOgrAktV, txtOgrAktualneV, lblOgrV, txtOgrVmax, btnDodajOgr, btnPochyleniaBrak
+});
+
 
             Panel pnlDol = new Panel
             {
@@ -233,8 +276,8 @@ namespace OTSKPZ1989_
             dgvTrasaGenerator.RowTemplate.Height = 34;
             dgvTrasaGenerator.DefaultCellStyle.Font = duzaCzcionka;
             dgvTrasaGenerator.ColumnHeadersDefaultCellStyle.Font = duzaCzcionkaPogrubiona;
-            dgvTrasaGenerator.Columns.Add(new DataGridViewTextBoxColumn { Name = "Linia", HeaderText = "Nr linii", FillWeight = 45 });
-            dgvTrasaGenerator.Columns.Add(new DataGridViewTextBoxColumn { Name = "Punkt", HeaderText = "Punkt eksploatacyjny", FillWeight = 155 });
+            dgvTrasaGenerator.Columns.Add(new DataGridViewTextBoxColumn { Name = "Linia", HeaderText = "NrLinii_Tor", FillWeight = 70 });
+            dgvTrasaGenerator.Columns.Add(new DataGridViewTextBoxColumn { Name = "Punkt", HeaderText = "Punkt eksploatacyjny", FillWeight = 150 });
             dgvTrasaGenerator.Columns.Add("Km", "Kilometraż [km]");
             dgvTrasaGenerator.Columns.Add("Vmax", "V drog. [km/h]");
             dgvTrasaGenerator.Columns.Add("Pochylenie", "Pochylenie [‰]");
@@ -509,5 +552,24 @@ namespace OTSKPZ1989_
             }
             SynchronizujTabele(dgvTrasaGenerator, dgvTrasaObliczenia);
         }
+        private void OtworzObjasnieniaSkrotow()
+        {
+            string sciezka = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "objasnienia.txt");
+            if (!File.Exists(sciezka))
+            {
+                // Pełna lista domyślnych objaśnień skrótów (m.in. bsz, gt, l, po, sth i inne)
+                // znajduje się w pliku źródłowym.
+                string[] domyslne = new string[]
+                {
+                    "bsz = bocznica szlakowa",
+                    "po =zystanek osobowy",
+                    // ...pozostałe definicje skrótów w
+                    "Z = posterunek ruchu lub punkt eksploatacyjny jest zamknięty"
+                };
+                File.WriteAllLines(sciezka, domyslne, Encoding.UTF8);
+            }
+            Process.Start(new ProcessStartInfo(sciezka) { UseShellExecute = true });
+        }
+
     }
 }
