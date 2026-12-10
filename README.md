@@ -5,8 +5,9 @@
 **EN:** **OT Traction Calculations SKPZ 1989** – a free Windows desktop application for railway traction calculations and train running time simulations across the Polish PKP network using 1989 rolling stock, with support for adding custom routes and modern traction vehicles.
 
 ## Pobieranie i uruchomienie / Download & How to Run
-* **Gotowy program (Windows):** Pobierz najnowszą paczkę `.zip` z zakładki **[Releases](../../releases)**, rozpakuj wszystkie pliki do jednego folderu i uruchom `OTSKPZ1989+.exe`.
-* **Ready-to-run app (Windows):** Download the latest `.zip` archive from **[Releases](../../releases)**, extract all files into one folder, and run `OTSKPZ1989+.exe`.
+* **Gotowy program (Windows):** Pobierz najnowszą paczkę `.zip` z zakładki **[Releases](../../releases)**, rozpakuj wszystkie pliki do jednego folderu (nie uruchamiaj bezpośrednio z archiwum `.zip`, aby działał zapis baz danych) i uruchom `OTSKPZ1989+.exe`.
+* **Ready-to-run app (Windows):** Download the latest `.zip` archive from **[Releases](../../releases)**, extract all files into one folder (do not run directly from inside the `.zip` archive so database saving works properly), and run `OTSKPZ1989+.exe`.
+
 
 
 ## Nowości w wersji 4.0 / What's New in v4.0
