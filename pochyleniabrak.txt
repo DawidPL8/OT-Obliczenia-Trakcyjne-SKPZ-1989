@@ -1,0 +1,29 @@
+Pochylenia brakujące szlak lub odcinek
+
+Skopiować i wkleić całą treść do google.com Tryb AI
+
+Założenia ogólne: tylko krótka i bezpośrednia odpowiedź w formie tabeli. 
+Wyszukaj i pobierz wysokości n.p.m. dla punktów 
+[NAZWA STACJI] oraz [NAZWA STACJI] 
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI] 
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI] 
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI]
+[NAZWA STACJI] oraz [NAZWA STACJI] 
+[NAZWA STACJI] oraz [NAZWA STACJI]
+bezpośrednio z serwisów internetowych https://atlaskolejowy.net lub https://mapa.info.pl . 
+Na podstawie tych danych oraz poniższych parametrów:
+- Rzeczywista długość odcinka (L): [WARTOŚĆ] km
+- Najmniejszy promień łuku (R): [WARTOŚĆ] m
+Oblicz w ‰ pochylenia miarodajne i największe dla kierunku Nieparzystego (N) i Parzystego (P), uwzględniając opór łuku według wzoru Schramma. 
+Formatowanie tabeli:
+Przedstaw wyniki w strukturze tabeli zawierającej wyłącznie pięć kolumn. Użyj skróconych nagłówków z oznaczeniami N oraz P, aby zapobiec ucinaniu prawej strony ekranu, według poniższego wzoru:
+Kolumna 1: Szlak lub odcinek
+Kolumna 2: Pochylenie (spadek) w ‰ -<br>Miarodajne dla kierunku N
+Kolumna 3: Pochylenie (spadek) w ‰ -<br>Miarodajne dla kierunku P
+Kolumna 4: Pochylenie (spadek) w ‰ -<br>Największe na odl. <1000m dla kier. N
+Kolumna 5: Pochylenie (spadek) w ‰ -<br>Największe na odl. <1000m dla kier. P

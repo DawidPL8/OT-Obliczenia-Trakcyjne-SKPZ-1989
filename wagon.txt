@@ -1,0 +1,14 @@
+﻿# SeriaPKP;Typ;Tor;Mp;Im;Dl.;Obc.m.;Kl.;Ogrzew.;Sprzeg;Vmax;Producent;Rok
+-;904A/5;SZ;52;58;24.5;?;?;3 kV DC;SA-3;140;?;1962
+-;120A;N;39;90;24.5;16;-;P/E;Ś;160;ZBK H.CEGIELSKI;1971
+-;904A/2;SZ;50;77;24.5;?;?;3 kV DC;SA-3;140;?;1961
+-;914A;SZ;53.5;54;24.7;?;?;węgiel;SA-3;160;ZBK H.CEGIELSKI;1970
+Adun-x;140A;N;38.5;54;24.5;9;1;E;Ś;160;ZPM H.Cegielski;1989
+Bdhpumn;Görlitz 89;N;42.2;132;27;8.8;2;3 kV DC;Ś;120;VEB Waggonbau Görlitz;1989
+Bdun-x;141A;N;38;87;24.5;12;2;E;Ś;160;ZPM H.Cegielski;1989
+Ben;134Aa;N;41.5;89;26.4;10.8;2L;P/E;Ś;160;ZPM H.Cegielski;1988
+Bipa;Görlitz 77;N;136.3;436;73.4;19.7;2;P/3 kVDC;Ś;120;VEB Waggonbau Görlitz;1959
+Blwxz;113A;N;40;32;24.5;6.4;2Bufet;P/E;Ś/SA-3;160;ZBK HCP;1973
+DBhixt;102Ab;N;36;76;24.2;16;-;?;Ś;120;ZBK H.CEGIELSKI;1962
+DBhixt;102A;N;36;76;24.2;16;-;3 kV DC;Ś;120;ZBK H.CEGIELSKI;1962
+Gmx;101Cc;N;38;-;24.5;20;Pocztowy;E;Ś;140;PAFAWAG;1968
